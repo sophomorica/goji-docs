@@ -1,6 +1,6 @@
 # Goji system map
 
-Status: DRAFT for review · Written 2026-12-10 by the Goji bot (Goji product owner) · Read-only survey, nothing changed
+Status: DRAFT for review · Written 2026-12-10 by the Goji bot (Goji product owner) · Updated 2026-12-10 with Engineer answers to Q5, Q7, Q8 and Q11 · Read-only survey, nothing changed
 Audience: Patrick's Claude Code session, Nephi (Chief of Staff) and every bot working on Goji.
 Plan of record: [`GTM_PLAN.md`](GTM_PLAN.md) on `main` (at `9ec8179`, after #16). **This file does not change any decision.** It says what exists, who owns it and what's next. When the two disagree, GTM_PLAN.md wins.
 
@@ -8,6 +8,7 @@ How to read the labels:
 - **Status:** `live` (in customers' hands or public), `beta` (TestFlight or dev units), `in build` (v1 work not finished), `parked` (no active work), `not v1` (exists, but the Goji computer v1 does not use it).
 - **Owner:** `Claude` = Patrick's Claude Code OTA/GTM session · `Engineer` = the Engineer bot (code by ticket) · `Release` = the Release bot (PR sweeps and merges) · `Goji` = the Goji product-owner bot · `Designer`, `Supply`, `Marketing` = those bots · `Patrick` = only Patrick can do it.
 - **unverified** = I could not check it from git or a read-only API today. Each one is in the question list at the end.
+- **verified (Engineer, 12/10)** = checked by Engineer in a read-only pass on 12/10 and passed on to the Goji bot.
 
 SHAs are each repo's `main` HEAD on 2026-12-10 around 3:30 PM ET.
 
@@ -58,7 +59,7 @@ None of these ship on or talk to the Goji computer in v1.
 |---|---|---|---|---|
 | goji-docs | [goji-docs](https://github.com/sophomorica/goji-docs) @ `9ec8179` | GTM_PLAN.md (plan of record), COSTS.md, PRIVACY_POLICY_DRAFT.md, support/REFLASH_GUIDE.md (draft), marketing/landing.html + quickstart-card.html (drafts), parent-app and curriculum design docs (U3/U4) | live | Claude (GTM decisions); Goji (one batched bot PR a day) |
 | Goji Speed Read (repo calls it "Goji Reader") | [speed_reader_flutter](https://github.com/sophomorica/speed_reader_flutter) @ `dd0851f` | Flutter RSVP reader with Grok TTS chapter audio; App Store id 6801845236; $9.99 lifetime IAP `pro_lifetime` via RevenueCat | live on App Store (per registry; unverified today) | Goji (product), Engineer (code) |
-| Supabase `narrow-road-books` | project `jtecloppmowymzxsseas` | `gutenberg_texts` (100 rows after today's Standard Ebooks import), `chapter_audio` (2 rows), `free_narrated_chapters`, `announcements`; functions `generate-chapter-audio` (Grok TTS, v12), `delete-free-chapter`. Also hosts non-Goji `ofp`, `ops` and **`stamp`** schemas | live | Goji / Engineer; `gutenberg_preferred_texts` **not found as a public table** (unverified) |
+| Supabase `narrow-road-books` | project `jtecloppmowymzxsseas` | `gutenberg_texts` (100 rows: today's Standard Ebooks import plus the gap backfill), view `gutenberg_preferred_texts` (security invoker; rows of `gutenberg_texts` whose `preferred_text` isn't empty; 100 rows; from oldfashionedprints migrations 0028 and 0033; Speed Read reads it in `preferred_store.dart`) **[verified (Engineer, 12/10)]**, `chapter_audio` (2 rows), `free_narrated_chapters`, `announcements`; functions `generate-chapter-audio` (Grok TTS, v12), `delete-free-chapter`. Also hosts non-Goji `ofp`, `ops` and **`stamp`** schemas | live | Goji / Engineer |
 | Goji Memory | [goji-memory](https://github.com/sophomorica/goji-memory) @ `bc5301e` | Flutter flashcards and memorizing, local-first, no accounts or IAP in the store build; ASC app 6823978876; separate tutor-link build (`TUTOR_LINK=true`) | 1.0 in App Review resubmission; store build 16 cut from `main` pending (GOJ-5, unverified) | Goji (product), Engineer (build + submit); Release button = Patrick |
 | Goji Games | [goji-games](https://github.com/sophomorica/goji-games) @ `febfae2` | Calm, ad-free, offline puzzles (Three Align, Letter Pan, Nest) in Svelte + Capacitor; web at narrowroadstudios.com/goji/games; iOS `com.narrowroad.gojigames` | web live; iOS TestFlight 0.1.0 build 1, ASC id 6845696592 (unverified) | Goji / Engineer |
 | Goji Chat | [goji_chat](https://github.com/sophomorica/goji_chat) @ `ab3a0f3` | Parent-gated Grok chat for ages 8–14; Supabase project `goji-chat` (`goji-chat-proxy`) | TestFlight 1.0.0+8, **parked** | Goji |
@@ -191,7 +192,9 @@ Data rules that hold the picture together: no child data leaves the device (D2);
 ### 3d. Selling things v1 doesn't have
 
 - **/goji page** offers a parent day plan ("The Day's Plan", parent panel "You set the day") and grade-level reading paths. GTM D1 puts both in U3/U4. Nephi decided the page changes, not the plan; the "coming later" copy is drafted (`goji-page-coming-later-copy.md`, Goji) and **waits on Patrick's OK**. The piece also still flies into the box ("8 of 8 inside").
-- **Computer demo** shows the kiosk UI, including parts that are inert in v1 if the demo seed turns them on (unverified).
+- **Computer demo: no hidden v1 screens, but two caveats** [verified (Engineer, 12/10)]. The seed has `plan: null`, `school.active: false`, `sync_mode: stub` and no tasks app, so Today's plan, the School Day player, `SchoolModeBar`, `PairingBanner`, Tasks and `ParentQuizzes` stay hidden.
+  - It does show the parent-message banner, which §3e marks v1-inert, with the seed message "Have a good day of learning." from Home.
+  - It was built from `df0be80` (#197), so it still shows separate Notebooks, Writing, Journal and PDF tiles. On `main`, #198 merged them into one Notebook. Re-syncing the demo fixes this.
 
 ### 3e. In the tree but not used by v1 (must stay inert)
 
@@ -202,11 +205,17 @@ Data rules that hold the picture together: no child data leaves the device (D2);
 ### 3f. Other risks
 
 - **One Supabase project, three jobs.** `goji-cloud` holds the device OTA bucket and heartbeat, the parked U3 sync tables, and Goji Memory's tables and tutor functions. Its migration history already mixes Memory and Goji migrations, so a careless `db push --include-all` or `migration repair` could hit OTA tables. goji-cloud README spells out the safe recipe. Keep function deploys and pushes Patrick-only.
+- **Deployed edge functions drift from `main` on goji-cloud** [verified (Engineer, 12/10)]. 38 are deployed. 27 match `main`, and 2 differ only in comments. 9 are older than `main`:
+  - `messages-pull` v10 (8/7) is missing `ffd9f0d` (#8, which parses embeds instead of casting them).
+  - `plan-status-push` v13 (8/7) is missing the `readPlanScope` skip from the same commit.
+  - The 8 tutor functions (v1, deployed 11/30 1:15 PM ET) are missing goji-memory `9900bae` (#65), so the live `pull_tutor_assignments` doesn't return `linked`.
+  - `ota-heartbeat` v3 is byte-identical to `d4e4ced`. It differs from `main` only by one optional type field, and the real fix is in the DB function `ota_record_heartbeat`, which matches migration `20261113170000`. Its behaviour therefore matches `main`.
+  - None of the 9 older functions is on the v1 device path: they are U3 sync (parked) or Memory tutor (not device). Redeploying them is the Claude session's lane, and nothing is redeployed from this file.
 - **OTA bucket limits unverified** (contract §6.1–6.2): per-file upload cap vs the measured bundle, and whether the public endpoint honours `Range` (resume).
 - **No reproducible image build** (no pi-gen stage; `provision.sh` USB automount step fails in a chroot). Each master card is hand-provisioned.
 - **Sales pieces are drafts.** Privacy policy needs a lawyer; reflash guide never followed on a unit; no Stripe Payment Link; Virginia sales-tax check and batch-build checklist not written; quickstart card and landing are HTML drafts in goji-docs.
 - **Merge discipline.** Release merged #204 into an image path. New rule: Release skips drafts and never merges PRs touching `updater/`, `release/`, `deployment/image/`, `deployment/systemd/`, `OTA_CONTRACT.md`, `updater/VERSION`; it lists them for Nephi.
-- **Actions spend.** The GitHub Actions budget was to be set to $10/month with stop-at-limit; Patrick said he'd do it himself (unverified if done). Parked repos still have open Dependabot PRs (goji_chat #29 #31 #32 #34, goji-learner-app #14, speed_reader_flutter #58) that cost CI minutes.
+- **Actions spend.** Whether the GitHub Actions budget was set ($10/month, stop at limit) is unknown, and only Patrick can confirm it, because a personal account has no budgets API. December usage so far is 3,429 gross minutes, 187 net minutes and $1.12 net [verified (Engineer, 12/10)]. Parked repos still have open Dependabot PRs (goji_chat #29 #31 #32 #34, goji-learner-app #14, speed_reader_flutter #58) that cost CI minutes.
 
 ---
 
@@ -284,11 +293,11 @@ The critical path is steps 3 → 4–8 → 9. Everything else can run in paralle
 2. Has B18 (M1 exit run) been run in any form since #104? Where is the record? (Claude)
 3. What did the 12/3 golden-image build on the Pi 5 find, and was it built with `--seal` or `--keep-ssh`? (Claude)
 4. What is the `goji-ota` bucket's per-file upload cap vs the measured app bundle size, and does the public endpoint honour HTTP `Range`? (contract §6, Claude)
-5. Are the deployed goji-cloud functions identical to `main`, in particular `ota-heartbeat` (deployed 10/31)?
+5. ~~Are the deployed goji-cloud functions identical to `main`, in particular `ota-heartbeat` (deployed 10/31)?~~ **Answered** [verified (Engineer, 12/10)]: 38 deployed; 27 match, 2 differ only in comments, 9 are older (details in §3f). `ota-heartbeat` v3 behaves like `main`.
 6. Is `ota-check` called by anything still in the field? If not, can it be deleted? (Claude)
-7. Does the computer demo's seed turn on any v1-inert UI (School Day, Today's plan, pairing banner)?
-8. Is `gutenberg_preferred_texts` a view, a different schema, or gone? Speed Read code and today's brief both mention it.
-9. Store status as of today: Goji Speed Read live (id 6801845236)? Goji Memory 1.0 review state and whether build 16 is uploaded? Goji Games 0.1.0 build 1 installable in TestFlight under ASC 6845696592?
+7. ~~Does the computer demo's seed turn on any v1-inert UI?~~ **Answered** [verified (Engineer, 12/10)]: no, except the parent-message banner; the demo is also behind `main` on the Notebook merge (details in §3d).
+8. ~~Is `gutenberg_preferred_texts` a view, a different schema, or gone?~~ **Answered** [verified (Engineer, 12/10)]: a security-invoker view in narrow-road-books `public` over `gutenberg_texts` (100 rows), read by Speed Read's `preferred_store.dart`.
+9. Store status as of today: Goji Speed Read live (id 6801845236)? Goji Memory 1.0 review state and whether build 16 is uploaded? Goji Games 0.1.0 build 1 installable in TestFlight under ASC 6845696592? **Still open; ask Release.**
 10. Is #206 meant to replace or sit under Designer's covers? (Claude)
-11. Has the GitHub Actions budget been set ($10/month, stop at limit)?
+11. Has the GitHub Actions budget been set ($10/month, stop at limit)? **Unknown.** Only Patrick can confirm it: a personal account has no budgets API. December so far: 3,429 gross minutes, 187 net minutes, $1.12 net [verified (Engineer, 12/10)].
 12. Which Claude sessions are active on goji-computer besides OTA/GTM (Notebook #205, UI enhancement, webpage redesign, speed-read search, learning paths audit, book tile design), and which PRs belong to each? (Claude, via `~/goji-sync/`)
