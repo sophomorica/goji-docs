@@ -33,7 +33,7 @@ Contracts: `goji-cloud/OTA_CONTRACT.md` (wire/manifest/signing SoT). Device desi
 
 **Commercial terms (sell-now plan v6, locked):** $400, shipping included · 30-day returns, buyer pays return shipping · "Any HDMI monitor or TV, 1080p recommended" · no paid OTA plan until U3 ships · ex-dogfood units sold as "Refurbished".
 
-**Open (needs Patrick):** the contract heartbeat (§8.2) also sends `hw.model`, `hw.mem_mb`, `uptime_s`, `updater_version`, `schema_version`. Either add them to the privacy policy (recommended) or drop them from the contract.
+**Closed (2026-12-10): heartbeat hardware fields.** The contract heartbeat (§8.2) also sends `hw.model`, `hw.mem_mb`, `uptime_s`, `updater_version`, `schema_version`. Patrick's answer 5 (2026-10-24), recorded in `goji-cloud/OTA_CONTRACT.md` §8.2 and §8.4, keeps them and says the privacy policy must name them; `PRIVACY_POLICY_DRAFT.md` ("Before publishing", item 4) names them and says this line can be closed.
 
 ---
 
@@ -54,14 +54,25 @@ Plus: setup wizard, optional Wi-Fi, OTA updates, factory reset, log export, hear
 
 ## 4. Milestones (exit test = done)
 
-| M | Target | Status (2026-10-30) |
+| M | Target | Status (2026-12-10) |
 |---|---|---|
-| M0 Scope lock | — | Done for v1 purposes (#76). Stale-branch cleanup is housekeeping, not a gate. |
-| M1 Updatable device | **Fri 11/20** (was 11/6) | B0 + contract + design merged; ~20 of 27 tasks open. **Tripwire:** if no M1 task merges by Wed 11/4, re-plan. |
-| M2 Golden image + first boot | ~12/4 (was 11/20) | Not started |
-| M3 Supportability | with M2 | Not started (WS-G) |
+| M0 Scope lock | — | Done for v1 purposes (goji-computer #76). Stale-branch cleanup is housekeeping, not a gate. |
+| M1 Updatable device | **Fri 11/20** (was 11/6) | Code largely merged: a full OTA run on the sandbox Pi installed from USB, rolled back a bad health check, rolled back a boot loop and refused a downgrade (goji-computer [#104](https://github.com/sophomorica/goji-computer/pull/104)); production keyring (primary + backup) pinned ([#105](https://github.com/sophomorica/goji-computer/pull/105)); old in-process OTA path retired ([#102](https://github.com/sophomorica/goji-computer/pull/102)). **Exit test not recorded:** the 12-step dev-Pi run in `OTA_TASKS.md` B18 has no recorded result. |
+| M2 Golden image + first boot | ~12/4 (was 11/20) | In progress. Books baked into the image (goji-computer [#146](https://github.com/sophomorica/goji-computer/pull/146)). First golden-image build on a Pi 5 on 2026-12-03; first-boot storage grow and screen fixes ([#170](https://github.com/sophomorica/goji-computer/pull/170)). Image 1.0.0 is **not frozen**; see Image-freeze gates below. |
+| M3 Supportability | with M2 | In progress. Factory reset from Settings (goji-computer [#139](https://github.com/sophomorica/goji-computer/pull/139)). Updater log readable by Save logs to USB ([#177](https://github.com/sophomorica/goji-computer/pull/177)). Consumer reflash guide is a draft (`support/REFLASH_GUIDE.md`), not yet followed on a real unit. |
 | M4 Dogfood | 2+ weeks after M3 | Decide: before or after Christmas |
 | M5 GTM | after M4 | — |
+
+### Image-freeze gates (before image 1.0.0 is frozen)
+
+Image-owned pieces cannot be fixed by an update (D5, D14, D19), so each of these must pass before the master image is sealed. All are Patrick or hardware.
+
+1. **Lockdown device test plan, F0–F7, on a Pi 5** (D17): `goji-computer/docs/LOCKDOWN.md` §10.
+2. **Printing hardware test plan** on a Pi 5 with real USB and network printers (D19): `goji-computer/docs/PRINTING_TEST_PLAN.md`.
+3. **Bluetooth hardware test plan** for keyboards and mice on a Pi 5: `goji-computer/docs/BLUETOOTH.md` §10 (calls itself the third gate, next to lockdown F0–F7 and the printing plan).
+4. **Wi-Fi watcher test on the Pi 5**: reconnect Wi-Fi that is joined but has no address (goji-computer [#204](https://github.com/sophomorica/goji-computer/pull/204), merged 2026-12-10; "Not yet tried on hardware").
+5. **4 GB memory test**: whether a 4 GB Pi 5 runs the image (`COSTS.md`, "What moves the number"). D4 still specifies the 8 GB board; this is a cost question, not a change to the box.
+6. **Master image sealed on SanDisk and booted on a second card**: `--seal`, copy the card to an image file, boot a second card from it (`goji-computer/deployment/image/README.md`, steps 4 and 7).
 
 ### M0 — Scope lock
 - SHIP_PLAN.md matches §1–2; Froggy removed; `offline-deps/` matches `backend/requirements.txt`.
