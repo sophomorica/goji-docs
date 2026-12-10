@@ -58,7 +58,7 @@ None of these ship on or talk to the Goji computer in v1.
 | Component | Repo @ SHA | What it is | Status | Owner |
 |---|---|---|---|---|
 | goji-docs | [goji-docs](https://github.com/sophomorica/goji-docs) @ `9ec8179` | GTM_PLAN.md (plan of record), COSTS.md, PRIVACY_POLICY_DRAFT.md, support/REFLASH_GUIDE.md (draft), marketing/landing.html + quickstart-card.html (drafts), parent-app and curriculum design docs (U3/U4) | live | Claude (GTM decisions); Goji (one batched bot PR a day) |
-| Goji Speed Read (repo calls it "Goji Reader") | [speed_reader_flutter](https://github.com/sophomorica/speed_reader_flutter) @ `dd0851f` | Flutter RSVP reader with Grok TTS chapter audio; App Store id 6801845236; $9.99 lifetime IAP `pro_lifetime` via RevenueCat | live on App Store (per registry; unverified today) | Goji (product), Engineer (code) |
+| Goji Speed Read (repo calls it "Goji Reader") | [goji-speed-reader](https://github.com/sophomorica/goji-speed-reader) @ `dd0851f` | Flutter RSVP reader with Grok TTS chapter audio; App Store id 6801845236; $9.99 lifetime IAP `pro_lifetime` via RevenueCat | live on App Store (per registry; unverified today) | Goji (product), Engineer (code) |
 | Supabase `narrow-road-books` | project `jtecloppmowymzxsseas` | `gutenberg_texts` (100 rows: today's Standard Ebooks import plus the gap backfill), view `gutenberg_preferred_texts` (security invoker; rows of `gutenberg_texts` whose `preferred_text` isn't empty; 100 rows; from oldfashionedprints migrations 0028 and 0033; Speed Read reads it in `preferred_store.dart`) **[verified (Engineer, 12/10)]**, `chapter_audio` (2 rows), `free_narrated_chapters`, `announcements`; functions `generate-chapter-audio` (Grok TTS, v12), `delete-free-chapter`. Also hosts non-Goji `ofp`, `ops` and **`stamp`** schemas | live | Goji / Engineer |
 | Goji Memory | [goji-memory](https://github.com/sophomorica/goji-memory) @ `bc5301e` | Flutter flashcards and memorizing, local-first, no accounts or IAP in the store build; ASC app 6823978876; separate tutor-link build (`TUTOR_LINK=true`) | 1.0 in App Review resubmission; store build 16 cut from `main` pending (GOJ-5, unverified) | Goji (product), Engineer (build + submit); Release button = Patrick |
 | Goji Games | [goji-games](https://github.com/sophomorica/goji-games) @ `febfae2` | Calm, ad-free, offline puzzles (Three Align, Letter Pan, Nest) in Svelte + Capacitor; web at narrowroadstudios.com/goji/games; iOS `com.narrowroad.gojigames` | web live; iOS TestFlight 0.1.0 build 1, ASC id 6845696592 (unverified) | Goji / Engineer |
@@ -215,7 +215,7 @@ Data rules that hold the picture together: no child data leaves the device (D2);
 - **No reproducible image build** (no pi-gen stage; `provision.sh` USB automount step fails in a chroot). Each master card is hand-provisioned.
 - **Sales pieces are drafts.** Privacy policy needs a lawyer; reflash guide never followed on a unit; no Stripe Payment Link; Virginia sales-tax check and batch-build checklist not written; quickstart card and landing are HTML drafts in goji-docs.
 - **Merge discipline.** Release merged #204 into an image path. New rule: Release skips drafts and never merges PRs touching `updater/`, `release/`, `deployment/image/`, `deployment/systemd/`, `OTA_CONTRACT.md`, `updater/VERSION`; it lists them for Nephi.
-- **Actions spend.** Whether the GitHub Actions budget was set ($10/month, stop at limit) is unknown, and only Patrick can confirm it, because a personal account has no budgets API. December usage so far is 3,429 gross minutes, 187 net minutes and $1.12 net [verified (Engineer, 12/10)]. Parked repos still have open Dependabot PRs (goji_chat #29 #31 #32 #34, goji-learner-app #14, speed_reader_flutter #58) that cost CI minutes.
+- **Actions spend.** Whether the GitHub Actions budget was set ($10/month, stop at limit) is unknown, and only Patrick can confirm it, because a personal account has no budgets API. December usage so far is 3,429 gross minutes, 187 net minutes and $1.12 net [verified (Engineer, 12/10)]. Parked repos still have open Dependabot PRs (goji_chat #29 #31 #32 #34, goji-learner-app #14, goji-speed-reader #58) that cost CI minutes.
 
 ---
 
@@ -268,7 +268,7 @@ The critical path is steps 3 → 4–8 → 9. Everything else can run in paralle
 **Release**
 1. Sweep goji-* first: skip drafts; never merge PRs touching Claude-owned paths, list them for Nephi instead.
 2. Merge #207–#210 when CI is green and the head-check comment is posted; leave #205/#206 to Claude.
-3. Close or merge the stale Dependabot PRs on parked repos (goji_chat, goji-learner-app, speed_reader_flutter) to stop spending Actions minutes.
+3. Close or merge the stale Dependabot PRs on parked repos (goji_chat, goji-learner-app, goji-speed-reader) to stop spending Actions minutes.
 
 **Supply** (quotes only; no purchases without Patrick's approval and a budget)
 1. Quote 64 GB high-endurance microSD at 20 and 100 units (largest known saving in COSTS.md).
