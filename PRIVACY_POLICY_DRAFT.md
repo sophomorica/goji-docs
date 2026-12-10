@@ -1,7 +1,7 @@
 # Goji privacy policy (draft for v1)
 
 Status: **DRAFT, not published.** Written 2026-11-17 against `GTM_PLAN.md` (D2, D12),
-`goji-cloud/OTA_CONTRACT.md` §8 and §12.4, and the code on `kodi-computer` `main`.
+`goji-cloud/OTA_CONTRACT.md` §8 and §12.4, and the code on `goji-computer` `main`.
 It needs a lawyer's review before it goes on the website or in the box. The
 section "Before publishing" at the end lists what is still open.
 
@@ -212,7 +212,7 @@ So a reviewer can check the policy against the product.
 | The note never contains user text | `heartbeat.py` truncates `detail` to 200 characters and rejects any containing the data path; contract §8.2 |
 | IP address not stored | `OTA_CONTRACT.md` §8.4; the heartbeat tables have no IP column (schema test in `goji-cloud`) |
 | Opt-out stops reports, not updates | `OTA_CONTRACT.md` §12.4; `heartbeat.should_send`; PIN-gated route `POST /api/updates/heartbeat` |
-| Firewall blocks everything else | `kodi-computer/deployment/image/nftables-goji.conf` (outbound: DNS, DHCP, NTP, ICMP, HTTPS, local printing) |
+| Firewall blocks everything else | `goji-computer/deployment/image/nftables-goji.conf` (outbound: DNS, DHCP, NTP, ICMP, HTTPS, local printing) |
 | Browser cannot open websites | Chromium managed policy `URLBlocklist: *` with a localhost allowlist (`deployment/image/files/chromium-policy.json`) |
 | Wi-Fi password encrypted | `backend/utils/crypto.py` (per-device key, never shared between units) |
 | PIN not readable | `backend/utils/pin.py` (PBKDF2 hash) |

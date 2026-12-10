@@ -13,7 +13,7 @@ repo** for the Goji product. Start with `CLAUDE.md`, `PARENT_APP_PRODUCT.md`, an
 - `goji-docs` (this repo) is **docs only** — no app code lives here.
 - The product code is in **three separate GitHub repos**, gitignored here and cloned as
   siblings inside this workspace (see the table in `CLAUDE.md`):
-  - `goji_computer/`   → `sophomorica/kodi-computer` (device: Flask+SQLite backend, Svelte 5 kiosk, sync agent)
+  - `goji_computer/`   → `sophomorica/goji-computer` (device: Flask+SQLite backend, Svelte 5 kiosk, sync agent)
   - `goji_cloud/`      → `sophomorica/goji-cloud` (Supabase-as-code: migrations, RLS, edge functions)
   - `goji_learner_app/`→ `sophomorica/goji-learner-app` (Flutter parent app `goji_parent`)
 - These are **private** repos. A Cloud Agent can only clone them if its git token has

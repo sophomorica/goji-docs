@@ -3,7 +3,7 @@
 Status: ACTIVE · Owner: Patrick · Created 2026-10-21 · Committed 2026-10-30 (includes sell-now plan v6 and the 10/24 answers)
 Audience: any agent (Claude Code, Cursor) working on Goji toward first sale.
 **This file is the single source of truth for v1 scope and decisions.** Roadmap cards link here; they don't restate it.
-Contracts: `goji-cloud/OTA_CONTRACT.md` (wire/manifest/signing SoT). Device design: `kodi-computer/docs/OTA_DESIGN.md`. Tasks: `kodi-computer/docs/OTA_TASKS.md`.
+Contracts: `goji-cloud/OTA_CONTRACT.md` (wire/manifest/signing SoT). Device design: `goji-computer/docs/OTA_DESIGN.md`. Tasks: `goji-computer/docs/OTA_TASKS.md`.
 
 ---
 
@@ -17,7 +17,7 @@ Contracts: `goji-cloud/OTA_CONTRACT.md` (wire/manifest/signing SoT). Device desi
 | D4 | **No touchscreen in v1.** Buyer supplies HDMI monitor/TV + USB keyboard/mouse. Box: Pi 5 8 GB, 27 W PSU, active cooler, flashed 64 GB SD, micro-HDMI→HDMI cable, Goji Bento case, quickstart card. Pi 5 only (no Pi 4). |
 | D5 | **Pre-bake future dependencies into the golden image** (e.g. CUPS for local print) so post-launch features ship as app-level OTA bundles, not OS changes. |
 | D6 | **Early buyers are the hardening cohort.** Beta channel is for family/dev units; early buyers get direct support. v2 (parent app + sync) ships after their feedback. |
-| D7 | Flexbox Froggy is **cut** from v1 (licence). Done in kodi-computer #76. |
+| D7 | Flexbox Froggy is **cut** from v1 (licence). Done in goji-computer #76. |
 | D8 | **Keys.** Primary ed25519 key on Patrick's Mac, plus an encrypted copy in his end-to-end-encrypted password manager. A **backup key stored separately** (encrypted USB stick), in the device keyring from image 1.0.0 and **pinned**: only a bundle the backup key signs can remove it. A **revocation list** signed by the backup key is fetched and checked on every update check, before any release is trusted. Contract §12.2–12.3. |
 | D9 | **CI never signs.** CI builds unsigned bundles; Patrick signs on his Mac (`release/sign_release.py`). |
 | D10 | **Channel is read-only on the unit**, set at flash. Changed only by reflash or a signed channel-switch file from us. Contract §12.5. |
@@ -26,7 +26,7 @@ Contracts: `goji-cloud/OTA_CONTRACT.md` (wire/manifest/signing SoT). Device desi
 | D13 | **Storage:** app bundles on Supabase Storage (verify file-size cap + egress against the measured bundle, task C1); large content (Wikipedia ZIMs) on Cloudflare R2. |
 | D14 | **Image 1.0.0 package promise** = everything the app uses today **plus what planned updates need** (CUPS for U2), frozen as the 1.0.0 list. |
 | D15 | **Halt = yank + fix forward.** A bad release is pulled by re-pointing the channel; units that installed it stay until a higher `x.y.z+1` ships. No server-driven downgrades. The only backwards move is the device's own automatic rollback after a failed install (contract §1, goji-cloud #9). |
-| D16 | **Updater code lives only in `updater/goji_updater/`.** The apply/rollback logic in `backend/sync/ota.py` (kodi-computer #77) is ported by task B5, then B17 deletes `ota.py`. No agent adds a second apply path. |
+| D16 | **Updater code lives only in `updater/goji_updater/`.** The apply/rollback logic in `backend/sync/ota.py` (goji-computer #77) is ported by task B5, then B17 deletes `ota.py`. No agent adds a second apply path. |
 | D17 | **A child cannot reach the internet from a Goji, and that is a ship requirement** (decided 2026-11-23). The firewall is default-deny by account: the kiosk user, which runs everything a child can touch, is allowed nothing out on any interface. Only root (the updater) and the clock daemon go online. The rules are by account and port, **not by server address**: no address allowlist, so a failed refresh can never stop units updating in the field. |
 | D18 | **Wired Ethernet stays enabled** (decided 2026-11-23). D17 blocks the kiosk user on every interface, so a cable gives a child nothing, and "plug in a cable" stays available as a support path when Wi-Fi setup is broken. |
 | D19 | **Local printing ships in v1** (decided 2026-11-23; was roadmap U2). Its system-side pieces (root helpers, permission rules, firewall openings) are image-owned and cannot be repaired by an update, so printing is tested on a Pi 5 against real USB and network printers **before image 1.0.0 is frozen**. |
@@ -133,15 +133,15 @@ Cloud-side choices are cheap to change later. Device-side choices baked into 1.0
 |---|---|---|---|
 | WS-0 | M0 cleanup, doc fixes, deps alignment | all | M0 |
 | WS-A | `OTA_CONTRACT.md` (done: goji-cloud #6, #9, #10) | goji-cloud | M1 |
-| WS-B | Standalone updater + backend update routes + migrations + Settings UI + units | kodi-computer | M1 |
-| WS-C | Release pipeline: build, sign (offline), verify, publish/promote/yank | kodi-computer `release/` | M1 |
+| WS-B | Standalone updater + backend update routes + migrations + Settings UI + units | goji-computer | M1 |
+| WS-C | Release pipeline: build, sign (offline), verify, publish/promote/yank | goji-computer `release/` | M1 |
 | WS-D | Cloud: `goji-ota` bucket, heartbeat function + tables | goji-cloud | M1/M3 |
-| WS-E | Golden image + first boot + content baking | kodi-computer `deployment/` | M2 |
-| WS-F | Setup wizard (profile → Wi-Fi → update check) | kodi-computer frontend | M2 |
-| WS-G | Factory reset, log export, recovery doc | kodi-computer | M3 |
-| WS-H | Security: SSH off, firewall default-on, narrow nmcli sudoers, sanitize Kiwix HTML, School Mode code inert in v1 | kodi-computer | M2 |
+| WS-E | Golden image + first boot + content baking | goji-computer `deployment/` | M2 |
+| WS-F | Setup wizard (profile → Wi-Fi → update check) | goji-computer frontend | M2 |
+| WS-G | Factory reset, log export, recovery doc | goji-computer | M3 |
+| WS-H | Security: SSH off, firewall default-on, narrow nmcli sudoers, sanitize Kiwix HTML, School Mode code inert in v1 | goji-computer | M2 |
 
-Task-level breakdown and dependencies for WS-B/C/D: `kodi-computer/docs/OTA_TASKS.md`.
+Task-level breakdown and dependencies for WS-B/C/D: `goji-computer/docs/OTA_TASKS.md`.
 
 ---
 
