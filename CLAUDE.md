@@ -29,7 +29,7 @@ multi-repo Cloud Agent environment with all four selected).
 | Local path | GitHub remote | What it is | Read first |
 |------------|---------------|------------|------------|
 | *(this repo)* | [`sophomorica/goji-docs`](https://github.com/sophomorica/goji-docs) | Product SoT + agent entry (`PARENT_APP_PRODUCT.md`, `TODO.md`, this file) | this file, `PARENT_APP_PRODUCT.md`, `TODO.md` |
-| `goji_computer/` | [`sophomorica/kodi-computer`](https://github.com/sophomorica/kodi-computer) | Device: Flask+SQLite backend, Svelte 5 kiosk, sync agent, deployment | `goji_computer/CLAUDE.md`, `docs/ARCHITECTURE.md`, `docs/CLOUD_SYNC_PLAN.md` |
+| `goji_computer/` | [`sophomorica/goji-computer`](https://github.com/sophomorica/goji-computer) | Device: Flask+SQLite backend, Svelte 5 kiosk, sync agent, deployment | `goji_computer/CLAUDE.md`, `docs/ARCHITECTURE.md`, `docs/CLOUD_SYNC_PLAN.md` |
 | `goji_cloud/` | [`sophomorica/goji-cloud`](https://github.com/sophomorica/goji-cloud) | Supabase-as-code: migrations, RLS, edge functions | `README.md`, **`SYNC_API.md`** (wire contract SoT), `HUMAN_CHECKLIST.md` |
 | `goji_learner_app/` | [`sophomorica/goji-learner-app`](https://github.com/sophomorica/goji-learner-app) | Flutter parent app (`goji_parent`): school-day remote + trust dashboard | `PARENT_APP_PRODUCT.md` (product SoT), `README.md`, `BRANDING.md` |
 
@@ -37,7 +37,7 @@ multi-repo Cloud Agent environment with all four selected).
 # Typical local layout after cloning all four:
 mkdir -p goji_learner && cd goji_learner
 git clone git@github.com:sophomorica/goji-docs.git .
-git clone git@github.com:sophomorica/kodi-computer.git goji_computer
+git clone git@github.com:sophomorica/goji-computer.git goji_computer
 git clone git@github.com:sophomorica/goji-cloud.git goji_cloud
 git clone git@github.com:sophomorica/goji-learner-app.git goji_learner_app
 ```
