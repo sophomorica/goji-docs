@@ -54,25 +54,43 @@ Plus: setup wizard, optional Wi-Fi, OTA updates, factory reset, log export, hear
 
 ## 4. Milestones (exit test = done)
 
-| M | Target | Status (2026-12-10) |
+### Top GTM milestone: image freeze. Target: end of December 2026
+
+Patrick, 12/10: "for now we work and work to get an image freeze". Until the master image 1.0.0 is sealed, the image freeze comes before every other GTM milestone. M1, M2 and M3 below feed into it.
+
+Gates, in order (image-owned pieces cannot be fixed by an update: D5, D14, D19). All are Patrick or hardware:
+
+1. **Wi-Fi watcher Pi 5 test** (goji-computer [#204](https://github.com/sophomorica/goji-computer/pull/204), merged 12/10 before its hardware test). It briefly removes the Pi's address on purpose; if the watcher fails, the Pi needs a power-cycle. It waits on Patrick's go.
+2. **Lockdown F0–F7, Bluetooth pairing and real printers** on a Pi 5: `goji-computer/docs/LOCKDOWN.md` §10, `docs/BLUETOOTH.md` §10, `docs/PRINTING_TEST_PLAN.md`.
+   - Partly done (Claude review 12/10): Bluetooth helper installed, and the sandbox and device listing were proven on the Pi 5. Patrick confirmed kiosk escapes are blocked on 1.6.2, and the first OTA went through the firewall.
+   - Still open: the formal F0–F7 record, pairing a real keyboard and mouse, and real USB and network printers.
+3. **4 GB memory test plus B18, the update-system exit test.**
+   - 4 GB: whether a 4 GB Pi 5 runs the image (`COSTS.md`). D4 still specifies 8 GB; this is a cost question.
+   - B18 (`docs/OTA_TASKS.md`): the formal 12-step run is not recorded. Already proven on the Pi 5, with records on the Mac in `~/goji-release/dry-run-pi5/` (Claude review 12/10): a real OTA onto a locked-down unit (1.6.2, 28 s), an unattended rollback of a bad release (1.6.1, failed kiosk health check), updater self-update 6 to 9, and two dev-lane updates on 12/10.
+   - Still owed for B18: three consecutive customer-lane updates in one run, and the power-cut tests.
+4. **Sign 1.0.0 offline (Patrick), seal the master on the SanDisk card and boot a second card** (`goji-computer/deployment/image/README.md`, steps 4 and 7). No sealed image has ever been built (Claude review 12/10). The 12/3 and 12/9 Pi 5 provisions both kept SSH.
+
+### Milestone table
+
+| M | Target | Status (2026-12-11) |
 |---|---|---|
 | M0 Scope lock | — | Done for v1 purposes (goji-computer #76). Stale-branch cleanup is housekeeping, not a gate. |
 | M1 Updatable device | **Fri 11/20** (was 11/6) | Code largely merged: a full OTA run on the sandbox Pi installed from USB, rolled back a bad health check, rolled back a boot loop and refused a downgrade (goji-computer [#104](https://github.com/sophomorica/goji-computer/pull/104)); production keyring (primary + backup) pinned ([#105](https://github.com/sophomorica/goji-computer/pull/105)); old in-process OTA path retired ([#102](https://github.com/sophomorica/goji-computer/pull/102)). **Exit test not recorded:** the 12-step dev-Pi run in `OTA_TASKS.md` B18 has no recorded result. |
-| M2 Golden image + first boot | ~12/4 (was 11/20) | In progress. Books baked into the image (goji-computer [#146](https://github.com/sophomorica/goji-computer/pull/146)). First golden-image build on a Pi 5 on 2026-12-03; first-boot storage grow and screen fixes ([#170](https://github.com/sophomorica/goji-computer/pull/170)). Image 1.0.0 is **not frozen**; see Image-freeze gates below. |
+| M2 Golden image + first boot | ~12/4 (was 11/20) | In progress. Books baked into the image (goji-computer [#146](https://github.com/sophomorica/goji-computer/pull/146)). First golden-image build on a Pi 5 on 2026-12-03; first-boot storage grow and screen fixes ([#170](https://github.com/sophomorica/goji-computer/pull/170)). Image 1.0.0 is **not frozen**. No sealed image has ever been built. See "Top GTM milestone" above. |
 | M3 Supportability | with M2 | In progress. Factory reset from Settings (goji-computer [#139](https://github.com/sophomorica/goji-computer/pull/139)). Updater log readable by Save logs to USB ([#177](https://github.com/sophomorica/goji-computer/pull/177)). Consumer reflash guide is a draft (`support/REFLASH_GUIDE.md`), not yet followed on a real unit. |
-| M4 Dogfood | 2+ weeks after M3 | Decide: before or after Christmas |
+| M4 Dogfood (home test) | Phase A: now through Christmas · Phase B: early January | Decided 12/10 as two phases (see M4 below). |
 | M5 GTM | after M4 | — |
 
-### Image-freeze gates (before image 1.0.0 is frozen)
+### Image-freeze gates (detail)
 
-Image-owned pieces cannot be fixed by an update (D5, D14, D19), so each of these must pass before the master image is sealed. All are Patrick or hardware.
-
-1. **Lockdown device test plan, F0–F7, on a Pi 5** (D17): `goji-computer/docs/LOCKDOWN.md` §10.
-2. **Printing hardware test plan** on a Pi 5 with real USB and network printers (D19): `goji-computer/docs/PRINTING_TEST_PLAN.md`.
-3. **Bluetooth hardware test plan** for keyboards and mice on a Pi 5: `goji-computer/docs/BLUETOOTH.md` §10 (calls itself the third gate, next to lockdown F0–F7 and the printing plan).
-4. **Wi-Fi watcher test on the Pi 5**: reconnect Wi-Fi that is joined but has no address (goji-computer [#204](https://github.com/sophomorica/goji-computer/pull/204), merged 2026-12-10; "Not yet tried on hardware").
-5. **4 GB memory test**: whether a 4 GB Pi 5 runs the image (`COSTS.md`, "What moves the number"). D4 still specifies the 8 GB board; this is a cost question, not a change to the box.
-6. **Master image sealed on SanDisk and booted on a second card**: `--seal`, copy the card to an image file, boot a second card from it (`goji-computer/deployment/image/README.md`, steps 4 and 7).
+The ordered gate list is under "Top GTM milestone" above. This section keeps the source doc for each test:
+- Wi-Fi watcher: goji-computer [#204](https://github.com/sophomorica/goji-computer/pull/204).
+- Lockdown F0–F7 (D17): `goji-computer/docs/LOCKDOWN.md` §10.
+- Bluetooth keyboards and mice: `goji-computer/docs/BLUETOOTH.md` §10.
+- Printing on real USB and network printers (D19): `goji-computer/docs/PRINTING_TEST_PLAN.md`.
+- 4 GB memory: `COSTS.md`, "What moves the number".
+- B18 update-system exit: `goji-computer/docs/OTA_TASKS.md` B18.
+- Seal and second-card boot: `goji-computer/deployment/image/README.md`, steps 4 and 7.
 
 ### M0 — Scope lock
 - SHIP_PLAN.md matches §1–2; Froggy removed; `offline-deps/` matches `backend/requirements.txt`.
@@ -99,9 +117,14 @@ Image-owned pieces cannot be fixed by an update (D5, D14, D19), so each of these
 - Consumer reflash doc + recovery SD procedure.
 - **Exit:** Patrick can diagnose a unit he has never touched.
 
-### M4 — Dogfood
-- 3 units in Patrick's home + 2 friend families, ≥2 weeks, ≥2 OTA releases shipped to them.
-- **Exit:** zero bricks, zero SSH sessions, issues triaged into U1+ or patches.
+### M4 — Dogfood (home test), in two phases
+
+Patrick, 12/10: "before christmas maybe? i want to start doing stuff now but if it requires more people than probably after christmas". Split into two phases (recorded in `~/goji-sync/DECISIONS.md`, 12/10):
+
+- **Phase A: Patrick's own household, now through Christmas, on dev/beta builds.** Uses the units Patrick already has. The home Pi 5 is a dev-lane unit (12/10). No sealed image is needed. Checklist: [`PHASE_A_HOME_CHECKLIST.md`](PHASE_A_HOME_CHECKLIST.md).
+- **Phase B: 2 friend families, early January, on the sealed 1.0.0 image.** Starts only after the image freeze (target end of December).
+
+Still in force from M4: ≥2 weeks of use, ≥2 OTA releases shipped to the units, and the exit test of zero bricks, zero SSH sessions, with issues triaged into U1+ or patches. The unit count in Patrick's home for phase A isn't fixed here; the earlier wording was "3 units in Patrick's home + 2 friend families".
 
 ### M5 — GTM
 - Landing page, Stripe Payment Link (Patrick creates it; capped), quickstart card, privacy policy (heartbeat fields + opt-out; no child data leaves the device), Virginia sales-tax check, batch-build checklist.
