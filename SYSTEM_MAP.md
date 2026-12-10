@@ -1,0 +1,294 @@
+# Goji system map
+
+Status: DRAFT for review · Written 2026-12-10 by the Goji bot (Goji product owner) · Read-only survey, nothing changed
+Audience: Patrick's Claude Code session, Nephi (Chief of Staff) and every bot working on Goji.
+Plan of record: [`GTM_PLAN.md`](GTM_PLAN.md) on `main` (at `9ec8179`, after #16). **This file does not change any decision.** It says what exists, who owns it and what's next. When the two disagree, GTM_PLAN.md wins.
+
+How to read the labels:
+- **Status:** `live` (in customers' hands or public), `beta` (TestFlight or dev units), `in build` (v1 work not finished), `parked` (no active work), `not v1` (exists, but the Goji computer v1 does not use it).
+- **Owner:** `Claude` = Patrick's Claude Code OTA/GTM session · `Engineer` = the Engineer bot (code by ticket) · `Release` = the Release bot (PR sweeps and merges) · `Goji` = the Goji product-owner bot · `Designer`, `Supply`, `Marketing` = those bots · `Patrick` = only Patrick can do it.
+- **unverified** = I could not check it from git or a read-only API today. Each one is in the question list at the end.
+
+SHAs are each repo's `main` HEAD on 2026-12-10 around 3:30 PM ET.
+
+---
+
+## 1. Component inventory
+
+### 1a. The Goji computer itself (v1 product)
+
+The Goji computer is a Raspberry Pi 5 (8 GB) kiosk for kids. It runs offline: a Svelte kiosk in Chromium, a Flask + SQLite backend, Kiwix for offline Wikipedia, CUPS for local printing. v1 is device-only (D1); the cloud is used for updates and an anonymous heartbeat only (D2).
+
+| Component | Where | What it does for the device | Status | Owner |
+|---|---|---|---|---|
+| Kiosk app (frontend) | [goji-computer](https://github.com/sophomorica/goji-computer) `frontend/` @ `067647c` | Everything the child sees: Hub, Reader (with RSVP speed reading), Typing, Notebook (Journal, Writing, PDFs), Research, Math, Coding + tutorials, Flashcards, Quotes, Settings, setup wizard, Software update, Bluetooth and printer screens | in build (customer beta 1.6.2 per Claude's sync note) | Engineer (app code); Claude reviews |
+| Backend (Flask + SQLite) | goji-computer `backend/` | Local API on port 5000, one `goji.db`, seeds curriculum and books, routes for Wi-Fi, USB, printing, Bluetooth, updates, support (log export, factory reset) | in build | Engineer |
+| Updater / OTA client | goji-computer `updater/` (updater VERSION 9) | Separate `goji-updater` service: check → download → verify signature and revocation list → stage → apply at idle/boot → health check → auto-rollback; boot guard; USB fallback; heartbeat with on-device opt-out | code merged; **M1 exit test not recorded** | **Claude only** |
+| Release pipeline | goji-computer `release/` | Build unsigned bundle (CI), Patrick signs offline (`sign_release.py`), verify; `dev_ship.sh` pushes `main` to dev Pis; `dev_logs.sh` pulls logs | live for dev lane (proven twice on 12/10 per Claude) | **Claude only**; signing = Patrick |
+| Golden image recipe | goji-computer `deployment/image/` | `provision.sh` builds the SD card; `first-boot.sh` makes each unit unique, kills SSH, turns on the firewall, grows the disk; nftables lockdown; Wi-Fi SAE and Wi-Fi watcher; Bluetooth and printer root helpers; Chromium policy; Kiwix unit; baked books | in build, **image 1.0.0 not frozen** | **Claude only** |
+| Managed systemd units | goji-computer `deployment/systemd/` + `updater/image-units/` | `goji-computer.service` (app), `goji-migrate.service`; image-owned: `goji-updater` (+ timer, path, rescue), `goji-boot-guard`, `goji-boot-check`, `goji-first-boot`, `goji-wifi-sae`, `goji-wifi-watch`, `goji-bt-ensure`, `goji-printer-allow`, `goji-lockdown-status`, `kiwix`. `goji-sync.service` is listed as **disable** in v1 | in build | **Claude only** |
+| Older deploy scripts | goji-computer `deployment/*.sh` (setup-pi, quick-deploy, rebuild-pi, setup-firewall, toggle-dev-mode) | Pre-image SSH deploy from the Mac. `setup-firewall.sh` is the old address-pinned firewall; the image does not use it | legacy | Claude (decide keep or delete) |
+| Books on the device | goji-computer `backend/scripts/download_gutenberg.py` → `/var/lib/goji/content/books/current/<id>.json` | 29 public-domain titles exported from Project Gutenberg with PG header and trademark text stripped; loaded into `goji.db` on start; survive factory reset | in build (baked since #146) | Engineer (list and script); Claude (bake step) |
+| Book covers | Designer's set (`/workspace/goji-book-covers/` on the box) + open PR #206 | Patrick approved Designer's sketch covers for the device books (12/10). #206 (Claude, `claude/great-shannon-flwfog`) draws CSS "cloth" covers and a book-opening animation | in build, **overlap** (see §3) | Designer → Engineer wires; Claude owns #206 |
+| Printing | image (`setup-printing.sh`, printer helpers, IPP/mDNS firewall rows) + app (`backend/printing`, Settings) | Local USB and network printers, plus "Save to USB drive". Moved into v1 by D19 | built, **not run on hardware** | Claude (image) / Engineer (app) |
+| Bluetooth keyboards and mice | image (`goji-bt-admin`, bluez config) + app (Settings → Keyboards and mice) | Pair keyboards and mice only; root-only bus | built, **not run on hardware** | Claude (image) / Engineer (app) |
+| Internet lockdown | image `nftables-goji.conf`, sysctl, Chromium policy; `docs/LOCKDOWN.md` | D17: the kiosk user gets no network on any interface; only root (updater) and the clock go out | built, **device plan F0–F7 not run** | Claude |
+| Docs inside the repo | goji-computer `docs/` (LOCKDOWN, BLUETOOTH, PRINTING, PRINTING_TEST_PLAN, OTA_DESIGN, OTA_TASKS, IMAGE_DRY_RUN, ARCHITECTURE, OPERATIONS) + root (README, SHIP_PLAN, TODO, AUDIT, TESTING) | Design and test plans | mixed: test plans current, several root docs stale (§3) | Claude (OTA/image docs), Engineer (app docs) |
+
+Open goji-computer PRs today: #205 Hub tile + Research label (Claude, needs Bugbot head-check), #206 book covers and opening (Claude), #207–#209 phone layout fixes (Engineer), #210 demo click-through e2e at phone and kiosk size (Engineer), #159 draft sync groundwork for U3 (Claude, parked, not v1). #204 Wi-Fi watcher was merged 12/10 by Release **before** its hardware test.
+
+### 1b. Cloud pieces the device touches
+
+| Component | Where | What it does for the device | Status | Owner |
+|---|---|---|---|---|
+| goji-cloud repo | [goji-cloud](https://github.com/sophomorica/goji-cloud) @ `faa5772` | Supabase-as-code for project `goji-cloud` (`ocegvanepuefafyfmxyc`): migrations, RLS, edge functions, `SYNC_API.md` | live project | Claude (OTA parts); U3 sync parts parked |
+| `OTA_CONTRACT.md` | goji-cloud root | Source of truth for manifests, bundle layout, signing, channels, revocation, heartbeat, USB fallback, dev lane (§12.7), U3 reservation (§12.6) | live (format 1) | **Claude only** |
+| OTA scripts | goji-cloud `scripts/ota/` (`publish.py`, `promote.py`, `yank.py`, `publish_revocations.py`) | Upload signed releases, move channel pointers, yank, publish the revocation list | live (dev lane used; customer publish by Patrick) | **Claude only** |
+| `goji-ota` storage bucket | Supabase Storage on `goji-cloud` (described from contract §6 only) | Public-read bucket: `channels/{beta,stable}.json`, immutable `app/<version>/…` (release.json, .sig, tarball), `content/…`, `revocations/revoked.json`; dev lane under `dev/` | live | **Claude only; bots never touch it** |
+| `ota-heartbeat` function + tables | goji-cloud `supabase/functions/ota-heartbeat`, migrations `2026103013*`, `20261117230000_ota_retention` | Anonymous heartbeat: random install ID, versions, channel, last update result, free disk, hw model/memory; 365-day retention; opt-out on the device | deployed 2026-10-31 (v3) | Claude |
+| `ota-check` function | goji-cloud | Old device-token update check. Contract §0: not used by format-1 devices | deployed, **unused by v1** | Claude (delete or keep) |
+| U3 sync functions (device-register/claim/poll/invite/unpair, plans, school-session, messages, journal, catalog, children, household-tasks, content-pull/generate, activity-upload) | goji-cloud | Parent-app sync. v1 runs `GOJI_SYNC_MODE=stub` and never calls them | deployed Jul–Aug 2026, **not v1** | parked until U3 |
+| Goji Memory functions on the same project | goji-cloud project, code in goji-memory | Deck generation, reviews, tutor-link lane (`create_pairing_code`, `push_tutor_results` …, deployed 2026-11-30) | live in the shared project, **not device** | Engineer (Memory) |
+
+### 1c. Goji family apps (not the computer)
+
+None of these ship on or talk to the Goji computer in v1.
+
+| Component | Repo @ SHA | What it is | Status | Owner |
+|---|---|---|---|---|
+| goji-docs | [goji-docs](https://github.com/sophomorica/goji-docs) @ `9ec8179` | GTM_PLAN.md (plan of record), COSTS.md, PRIVACY_POLICY_DRAFT.md, support/REFLASH_GUIDE.md (draft), marketing/landing.html + quickstart-card.html (drafts), parent-app and curriculum design docs (U3/U4) | live | Claude (GTM decisions); Goji (one batched bot PR a day) |
+| Goji Speed Read (repo calls it "Goji Reader") | [speed_reader_flutter](https://github.com/sophomorica/speed_reader_flutter) @ `dd0851f` | Flutter RSVP reader with Grok TTS chapter audio; App Store id 6801845236; $9.99 lifetime IAP `pro_lifetime` via RevenueCat | live on App Store (per registry; unverified today) | Goji (product), Engineer (code) |
+| Supabase `narrow-road-books` | project `jtecloppmowymzxsseas` | `gutenberg_texts` (100 rows after today's Standard Ebooks import), `chapter_audio` (2 rows), `free_narrated_chapters`, `announcements`; functions `generate-chapter-audio` (Grok TTS, v12), `delete-free-chapter`. Also hosts non-Goji `ofp`, `ops` and **`stamp`** schemas | live | Goji / Engineer; `gutenberg_preferred_texts` **not found as a public table** (unverified) |
+| Goji Memory | [goji-memory](https://github.com/sophomorica/goji-memory) @ `bc5301e` | Flutter flashcards and memorizing, local-first, no accounts or IAP in the store build; ASC app 6823978876; separate tutor-link build (`TUTOR_LINK=true`) | 1.0 in App Review resubmission; store build 16 cut from `main` pending (GOJ-5, unverified) | Goji (product), Engineer (build + submit); Release button = Patrick |
+| Goji Games | [goji-games](https://github.com/sophomorica/goji-games) @ `febfae2` | Calm, ad-free, offline puzzles (Three Align, Letter Pan, Nest) in Svelte + Capacitor; web at narrowroadstudios.com/goji/games; iOS `com.narrowroad.gojigames` | web live; iOS TestFlight 0.1.0 build 1, ASC id 6845696592 (unverified) | Goji / Engineer |
+| Goji Chat | [goji_chat](https://github.com/sophomorica/goji_chat) @ `ab3a0f3` | Parent-gated Grok chat for ages 8–14; Supabase project `goji-chat` (`goji-chat-proxy`) | TestFlight 1.0.0+8, **parked** | Goji |
+| Parent app ("goji-learner-app") | [goji-learner-app](https://github.com/sophomorica/goji-learner-app) @ `9822c34` | Flutter parent app: family board, School Day wizard, messages, pairing | **not v1** (roadmap U3), idle since 11/18 | Claude/Patrick when U3 starts |
+| Goji Tutor | [goji-tutor](https://github.com/sophomorica/goji-tutor) @ `5205bdd` | Voice language tutor, Flutter, bundle `com.narrowroad.polyglot` (do not touch); mock voice | **parked**, idle since 9/5 | Goji |
+| goji-memory-archive | sophomorica/goji-memory-archive | Archive of the old SvelteKit/Flutter Memory tree | archive, not used | — |
+| nr-hub | [nr-hub](https://github.com/sophomorica/nr-hub) @ `0d5a49c` | Narrow Road command center: `REGISTRY.yaml`, `GOJI.md`, `GOJI_FAMILY.md` (8/12), standards | live, not a product | Nephi/ops |
+
+### 1d. Website and Stamp
+
+| Component | Where | What it does for Goji | Status | Owner |
+|---|---|---|---|---|
+| /goji landing page | [narrowroad_studios_webpage](https://github.com/sophomorica/narrowroad_studios_webpage) @ `07f0358`, `src/lib/goji/`, `src/routes/goji/` | Scroll story that "builds the computer", library shelf, school-day scene (#96, #101, #105 merged 12/9–12/10). Vercel | live, **sells two things v1 leaves out** (§3) | Marketing (copy), Engineer (code); copy change waits on Patrick |
+| /goji/computer-demo | same repo, `goji-computer-demo/` (built by goji-computer `scripts/build-demo.sh`) | Click-through demo of the kiosk UI with a demo family; password gate; #106 (open) makes the gate optional per Patrick | live behind gate; bundle built from goji-computer `df0be80` (9 commits behind `main`) | Engineer |
+| /goji/games | same repo, `static/goji/games/` via `scripts/sync-goji-games.sh` | Web build of Goji Games | live; synced from goji-games `191fd2b` (3 commits behind) | Engineer |
+| /goji-memory, /goji-reader, /goji-chat, /go/speed-read | same repo | Product pages, Memory waitlist and Speed Read click redirect | live | Engineer |
+| Stamp | same repo `/stamp` + `stamp` schema on `narrow-road-books` | Patrick's private approval board. Touches Goji only lightly: logs `/go/speed-read` clicks and the Memory waitlist into `stamp.*`, and has Goji projects (Speed Read, Memory, Tutor/Learner/Parent) on the board. Nothing on the device | live, not device | Nephi/ops |
+
+### 1e. Supabase projects at a glance
+
+| Project (ref) | Used by | Goji computer v1 uses it? |
+|---|---|---|
+| `goji-cloud` (`ocegvanepuefafyfmxyc`) | OTA bucket + heartbeat (device), U3 sync tables/functions (parked), Goji Memory tables + tutor functions | **Yes**: `goji-ota` bucket and `ota-heartbeat` only |
+| `narrow-road-books` (`jtecloppmowymzxsseas`) | Speed Read books and audio, Stamp, OFP, ops | No |
+| `goji-chat` (`hpmcjtustyiugeswlcyj`) | Goji Chat proxy | No |
+| `seminary-sidekick`, `lost-sauce` | Other products | No |
+
+---
+
+## 2. How it connects
+
+```mermaid
+flowchart LR
+  subgraph Device["Goji computer (Pi 5, offline-first)"]
+    direction TB
+    Child(["Child at HDMI screen, USB or BT keyboard and mouse"])
+    Kiosk["Kiosk UI<br/>Svelte in Chromium (policy-locked)"]
+    Flask["Flask backend :5000<br/>goji.db (SQLite)"]
+    Books["Baked books<br/>/var/lib/goji/content/books"]
+    Kiwix["kiwix.service<br/>Wikipedia mini ZIM"]
+    CUPS["CUPS + printer helpers<br/>USB / network printers"]
+    BT["bluetoothd + goji-bt-admin<br/>keyboards and mice only"]
+    WiFi["NetworkManager<br/>goji-wifi-sae + goji-wifi-watch"]
+    FW["nftables lockdown (D17)<br/>kiosk uid: no egress"]
+    Upd["goji-updater (root)<br/>+ boot-guard, boot-check, rescue"]
+    Units["systemd: goji-computer, goji-migrate<br/>first-boot, lockdown-status<br/>goji-sync = disabled in v1"]
+    USB[("USB stick<br/>logs, Save to USB,<br/>update fallback")]
+    Child --> Kiosk --> Flask
+    Books --> Flask
+    Flask --> Kiwix
+    Flask --> CUPS
+    Flask --> BT
+    Flask --> WiFi
+    Flask --> USB
+    Upd -->|swap current release, rollback| Units
+    Units --> Flask
+    USB -.->|signed bundle| Upd
+    FW -.->|blocks| Kiosk
+  end
+
+  subgraph Cloud["Cloud (Supabase goji-cloud)"]
+    Bucket[("goji-ota bucket<br/>channels, app, revocations, dev")]
+    HB["ota-heartbeat fn + tables"]
+    Sync["U3 sync functions<br/>(not v1)"]
+  end
+
+  subgraph Mac["Patrick's Mac (Claude session)"]
+    Rel["release/: build, sign offline,<br/>dev_ship.sh, dev_logs.sh"]
+    Pub["goji-cloud scripts/ota:<br/>publish, promote, yank"]
+    Keys[["Signing keys (offline)<br/>never in git"]]
+  end
+
+  subgraph GH["GitHub"]
+    GC["goji-computer main"]
+    GD["goji-docs GTM_PLAN.md"]
+  end
+
+  subgraph Web["narrowroadstudios.com (Vercel)"]
+    Page["/goji landing"]
+    Demo["/goji/computer-demo"]
+  end
+
+  GC -->|CI builds unsigned bundle| Rel
+  Keys --> Rel --> Pub -->|upload| Bucket
+  Rel -->|dev lane, SSH| Upd
+  Upd -->|HTTPS: pointer, release, revocations| Bucket
+  Upd -->|anonymous heartbeat| HB
+  WiFi -. root only .-> Bucket
+  GC -->|build-demo.sh| Demo
+  Sync -. U3 only, reserved goji-sync uid .- Units
+```
+
+Data rules that hold the picture together: no child data leaves the device (D2); only root (updater) and the clock daemon reach the internet (D17); CI never signs (D9); the channel is fixed at flash (D10).
+
+---
+
+## 3. Gaps and risks
+
+### 3a. Blocking the image freeze (all Patrick or hardware)
+
+| # | Gap | Evidence | Risk |
+|---|---|---|---|
+| G1 | M1 exit run (OTA_TASKS B18, 12 steps on a dev Pi) has no recorded result | GTM_PLAN §4 M1 row | "Updatable device" is not proven end to end |
+| G2 | Lockdown device plan F0–F7 not run | LOCKDOWN.md §10; F0 asks whether Chromium even reads the policy file | If F0 fails, every browser lock is decorative |
+| G3 | Printing plan not run on real printers | PRINTING_TEST_PLAN.md: "Nothing in printing has run on hardware yet" | Image-owned pieces can't be fixed by OTA |
+| G4 | Bluetooth plan not run | BLUETOOTH.md: "not yet run on hardware" | Same |
+| G5 | Wi-Fi watcher (#204) merged before its Pi test | Release's 12/10 note; README says "Not yet tried on hardware" | Image-owned; a bad watcher could flap Wi-Fi on every unit |
+| G6 | 4 GB memory test not done | COSTS.md "What moves the number" | Cost lever only; D4 stays 8 GB |
+| G7 | Master image not sealed on SanDisk and booted on a second card | GTM gate 6; image README steps 4–7 | No golden image exists to ship or to put in the reflash guide |
+
+### 3b. Stale or contradicting docs
+
+| Doc | Problem | Suggested fix (owner) |
+|---|---|---|
+| goji-computer `SHIP_PLAN.md` (7/7) | Different milestone numbers from GTM_PLAN, two SKUs incl. a downloadable image, Shopify, read-only root, "software is done; productization ~0%" | Add a one-line "superseded by goji-docs/GTM_PLAN.md" banner (Engineer PR, Claude agrees) |
+| goji-computer `README.md`, `TESTING.md`, `docs/ARCHITECTURE.md`, `docs/OPERATIONS.md` | "Last updated 2026-07-07"; pre-OTA deploy story (SSH to a fixed IP), nginx, "Offline voice narration" as future | Refresh after the freeze (Engineer) |
+| `deployment/image/README.md` | Says "Not yet run on hardware", but GTM_PLAN records the first golden build on a Pi 5 on 12/3 (#170) | Claude updates (Claude-owned path) |
+| goji-computer `docs/CLOUD_SYNC_PLAN.md`, goji-docs `TODO.md` | Present parent app and School Day as the plan of record; v1 is device-only | Banner "U3, not v1" (Goji in the daily docs PR for goji-docs; Engineer for goji-computer) |
+| goji-cloud `README.md` | "Live status 2026-11-18"; edge functions never checked against `main` since the 7/25 audit | Claude re-measures when convenient |
+| goji-tutor `README.md` | Says "No GitHub remote", but `sophomorica/goji-tutor` exists | Engineer one-liner when Tutor un-parks |
+| Naming | Repo README says "Goji Reader", store says "Goji Speed Read", site has `/goji-reader`; parent repo is "goji-learner-app" but titled "Goji Parent App"; "Learner" is used for the computer in bot notes | Use the names in this file; no renames (display names are locked) |
+
+### 3c. Duplicated or overlapping work
+
+- **Book covers, two efforts.** Patrick (12/10): "designer sketch covers is to go on the goji computer itself." Designer is making 29 + Holmes + Encyclopedia sketch covers for Engineer to wire in with a 2:3 cover box. Claude's #206 draws generated "cloth" covers with title and author on the front and adds a book-opening animation. They touch the same tiles (`reading/BookTile.svelte`, `BookCover.svelte`). Proposal: keep #206's opening animation and shelf layout, and have `BookCover` show Designer's image when one exists, falling back to the cloth drawing. Needs Claude's yes before Engineer builds on it.
+- **Two book pipelines.** The device uses `download_gutenberg.py` (29 titles, Gutenberg text with PG boilerplate stripped). Speed Read uses `gutenberg_texts` on narrow-road-books (100 cleaner Standard Ebooks texts after today). Not a v1 problem, but a later "books content pack" OTA could reuse the cleaner texts instead of keeping two cleaners.
+- **Shelf vs bundle.** The /goji shelf shows Sherlock Holmes and "The Whole Encyclopedia"; neither is in the 29 device books. Either add Holmes to the bundle (and say the encyclopedia is the Wikipedia app) or change the shelf.
+- **Firewall scripts.** `deployment/setup-firewall.sh` (address-pinned, old sync setup) next to the image's `nftables-goji.conf`. Image README already says the image doesn't use it.
+
+### 3d. Selling things v1 doesn't have
+
+- **/goji page** offers a parent day plan ("The Day's Plan", parent panel "You set the day") and grade-level reading paths. GTM D1 puts both in U3/U4. Nephi decided the page changes, not the plan; the "coming later" copy is drafted (`goji-page-coming-later-copy.md`, Goji) and **waits on Patrick's OK**. The piece also still flies into the box ("8 of 8 inside").
+- **Computer demo** shows the kiosk UI, including parts that are inert in v1 if the demo seed turns them on (unverified).
+
+### 3e. In the tree but not used by v1 (must stay inert)
+
+- Device UI: `PairingBanner`, `SchoolDayPlayer`, `SchoolModeBar`, `TodayPlan`, `Tasks`, `MessageBanner`, `ParentQuizzes`; backend `sync/` (agent, cloud, mock family cloud) and routes `plans`, `messages`, `household_tasks`, `school`. `goji-sync.service` is in the `disable` list; the `goji-sync` account and its firewall rows are reserved, inert (contract §12.6).
+- Cloud: all U3 sync functions and `ota-check` on goji-cloud; `goji-learner-app` (parent app); draft PR #159.
+- Family apps: Speed Read, Memory, Games, Chat, Tutor, Stamp. None ship on the device.
+
+### 3f. Other risks
+
+- **One Supabase project, three jobs.** `goji-cloud` holds the device OTA bucket and heartbeat, the parked U3 sync tables, and Goji Memory's tables and tutor functions. Its migration history already mixes Memory and Goji migrations, so a careless `db push --include-all` or `migration repair` could hit OTA tables. goji-cloud README spells out the safe recipe. Keep function deploys and pushes Patrick-only.
+- **OTA bucket limits unverified** (contract §6.1–6.2): per-file upload cap vs the measured bundle, and whether the public endpoint honours `Range` (resume).
+- **No reproducible image build** (no pi-gen stage; `provision.sh` USB automount step fails in a chroot). Each master card is hand-provisioned.
+- **Sales pieces are drafts.** Privacy policy needs a lawyer; reflash guide never followed on a unit; no Stripe Payment Link; Virginia sales-tax check and batch-build checklist not written; quickstart card and landing are HTML drafts in goji-docs.
+- **Merge discipline.** Release merged #204 into an image path. New rule: Release skips drafts and never merges PRs touching `updater/`, `release/`, `deployment/image/`, `deployment/systemd/`, `OTA_CONTRACT.md`, `updater/VERSION`; it lists them for Nephi.
+- **Actions spend.** The GitHub Actions budget was to be set to $10/month with stop-at-limit; Patrick said he'd do it himself (unverified if done). Parked repos still have open Dependabot PRs (goji_chat #29 #31 #32 #34, goji-learner-app #14, speed_reader_flutter #58) that cost CI minutes.
+
+---
+
+## 4. Path forward
+
+### 4a. The 13 steps to GTM
+
+This is the ordered list the Goji bot sent Nephi on 12/10, restated from GTM_PLAN.md §4 (milestones M0–M5 and the image-freeze gates). ★ = only Patrick can do it.
+
+| # | Step | GTM ref | State | Owner | Blocked by |
+|---|---|---|---|---|---|
+| 1 | v1 scope locked (device-only, OTA) | M0, D1–D19 | **Done** | Claude/Patrick | — |
+| 2 | Updater, release pipeline, OTA bucket, heartbeat merged | M1 code | **Done (code)** | Claude | — |
+| 3 | M1 exit run on a dev Pi (B18: 3 updates, one deliberate break that rolls back, power-cut tests) | M1 exit | Not recorded | Claude + ★Patrick's hands on the Pi | Patrick's time at the Pi |
+| 4 | Lockdown plan F0–F7 on a Pi 5 | Gate 1 | Not run | ★Patrick (Claude guides) | Step 3 card built from current `main` |
+| 5 | Printing plan with a real USB and a real network printer | Gate 2 | Not run | ★Patrick | Printers on hand; step 4 first (F4) |
+| 6 | Bluetooth keyboard and mouse plan | Gate 3 | Not run | ★Patrick | A BT keyboard and mouse |
+| 7 | Wi-Fi watcher test (#204) | Gate 4 | Not run | ★Patrick | — |
+| 8 | 4 GB memory test | Gate 5 | Not run | ★Patrick (+ Supply for a 4 GB board price) | A 4 GB Pi 5 |
+| 9 | Sign 1.0.0 offline, seal master on SanDisk, boot a second card | Gate 6 / M2 exit | Not done | ★Patrick (signing, flashing); Claude (recipe) | Steps 3–8 pass |
+| 10 | Supportability: reflash guide followed on a real unit, heartbeat seen live, Patrick diagnoses a unit he never touched | M3 | Factory reset (#139) and log export (#177) done; rest open | Claude + ★Patrick | Step 9 image |
+| 11 | Dogfood: 3 home units + 2 friend families, ≥2 weeks, ≥2 OTA releases, zero bricks | M4 | Not started | ★Patrick (decide before/after Christmas); Supply (parts) | Step 9; date decision |
+| 12 | Selling setup: /goji fixed, quickstart card, privacy policy (lawyer), Stripe Payment Link (capped), VA sales tax, batch-build checklist | M5 | Drafts only | Marketing, Goji; ★Patrick for Stripe, lawyer, tax | Step 11 feedback for final copy |
+| 13 | First 5 sold → 20 sold | M5 exit | — | ★Patrick + all | Step 12 |
+
+The critical path is steps 3 → 4–8 → 9. Everything else can run in parallel without touching image-owned paths.
+
+### 4b. Next 3 actions per owner
+
+**Patrick** (all ★ — nobody else can do these)
+1. One Pi 5 session, in this order: lockdown F0–F7 (LOCKDOWN.md §10), Wi-Fi watcher (#204), Bluetooth §10, then the printing plan with a real USB and network printer. Record pass/fail in Claude's session so it lands in GTM_PLAN.md.
+2. Run the 4 GB memory test, then sign 1.0.0 on the Mac, provision with `--seal` on the SanDisk card, `dd` it, and boot a second card (image README steps 4–7). Also finish B18 if it isn't already done.
+3. Decide: dogfood before or after Christmas; OK (or edit) the /goji "coming later" copy; whether #206's cloth covers yield to Designer's covers (or combine as proposed in §3c). Also set the GitHub Actions budget if not done.
+
+**Claude session** (owns updater/, release/, deployment/image/, deployment/systemd/, OTA contract and bucket)
+1. Guide Patrick through steps 3–9 and write each result into GTM_PLAN.md at the end of the session; open hardware-gated PRs as drafts.
+2. Update `deployment/image/README.md` (first build on a Pi 5 happened; record what step 4–7 found) and decide whether `ota-check` and the old `deployment/*.sh` scripts stay.
+3. Settle the covers overlap on #206 (accept Designer's image when present), get the Bugbot head-check on #205, and ship merged `main` to the home Pi with `dev_ship.sh` once Engineer's cover PR lands.
+
+**Engineer** (app code by ticket; never Claude-owned paths)
+1. Get #207–#210 green (phone fixes and the demo click-through e2e) for Release to merge.
+2. When Designer hands over the covers: wire them into the Reader with a 2:3 cover box, on top of #206 if Claude agrees.
+3. When Patrick OKs: one small site PR for the /goji "coming later" copy, plus re-sync `/goji/computer-demo` and `/goji/games` to current `main`. (Non-computer queue, lower priority: GOJ-5 Memory build 16, GOJ-3 Games, Speed Read 5-book TTS script capped at $30.)
+
+**Designer**
+1. Finish the remaining 26 sketch covers on cream paper, plus Sherlock Holmes and The Whole Encyclopedia.
+2. Hand the set and folder path to Engineer with the 2:3 cover-box ticket; send Nephi the path.
+3. After the freeze, align the quickstart card (`goji-docs/marketing/quickstart-card.html`) and box insert with the Goji brand (`goji-computer/PRODUCT_DESIGN.md`). No kids' faces.
+
+**Release**
+1. Sweep goji-* first: skip drafts; never merge PRs touching Claude-owned paths, list them for Nephi instead.
+2. Merge #207–#210 when CI is green and the head-check comment is posted; leave #205/#206 to Claude.
+3. Close or merge the stale Dependabot PRs on parked repos (goji_chat, goji-learner-app, speed_reader_flutter) to stop spending Actions minutes.
+
+**Supply** (quotes only; no purchases without Patrick's approval and a budget)
+1. Quote 64 GB high-endurance microSD at 20 and 100 units (largest known saving in COSTS.md).
+2. Quote Pi 5 8 GB and 4 GB boards at 10 and 25 from an approved reseller.
+3. Draft the parts list and cost for 5 dogfood units (3 home + 2 friends) for Patrick to approve.
+
+**Marketing**
+1. Keep /goji honest: support the "coming later" change and the shelf vs bundle fix (§3c, §3d).
+2. Turn `goji-docs/marketing/landing.html` and the quickstart card into final drafts with the locked terms ($400 shipped, 30-day returns, "Any HDMI monitor or TV, 1080p recommended").
+3. Prepare the M5 checklist pieces Patrick has to act on: Stripe Payment Link wording and cap, privacy policy for the lawyer, sales-tax question. Nothing is published or created without Patrick.
+
+**Goji (product owner bot)**
+1. Keep GTM_PLAN.md and this file current: one batched goji-docs PR a day at most, and the 8:30am ET weekday delta to Nephi (moved, blocked, needs Patrick).
+2. Chase the unverified questions below with Engineer and fold answers into the next docs PR.
+3. Decide the device bundle question (add Sherlock Holmes or not) and hand Engineer a one-sentence ticket; keep the non-computer queue (Memory, Games, Speed Read TTS) from taking Goji computer time.
+
+---
+
+## 5. Unverified: questions for Engineer (and Claude where noted)
+
+1. What version is on Patrick's home Pi right now, and is it a dev-lane build (`-dev.`) or beta 1.6.2? (Claude)
+2. Has B18 (M1 exit run) been run in any form since #104? Where is the record? (Claude)
+3. What did the 12/3 golden-image build on the Pi 5 find, and was it built with `--seal` or `--keep-ssh`? (Claude)
+4. What is the `goji-ota` bucket's per-file upload cap vs the measured app bundle size, and does the public endpoint honour HTTP `Range`? (contract §6, Claude)
+5. Are the deployed goji-cloud functions identical to `main`, in particular `ota-heartbeat` (deployed 10/31)?
+6. Is `ota-check` called by anything still in the field? If not, can it be deleted? (Claude)
+7. Does the computer demo's seed turn on any v1-inert UI (School Day, Today's plan, pairing banner)?
+8. Is `gutenberg_preferred_texts` a view, a different schema, or gone? Speed Read code and today's brief both mention it.
+9. Store status as of today: Goji Speed Read live (id 6801845236)? Goji Memory 1.0 review state and whether build 16 is uploaded? Goji Games 0.1.0 build 1 installable in TestFlight under ASC 6845696592?
+10. Is #206 meant to replace or sit under Designer's covers? (Claude)
+11. Has the GitHub Actions budget been set ($10/month, stop at limit)?
+12. Which Claude sessions are active on goji-computer besides OTA/GTM (Notebook #205, UI enhancement, webpage redesign, speed-read search, learning paths audit, book tile design), and which PRs belong to each? (Claude, via `~/goji-sync/`)
