@@ -60,15 +60,26 @@ Patrick, 12/10: "for now we work and work to get an image freeze". Until the mas
 
 Gates, in order (image-owned pieces cannot be fixed by an update: D5, D14, D19). All are Patrick or hardware:
 
-1. **Wi-Fi watcher Pi 5 test** (goji-computer [#204](https://github.com/sophomorica/goji-computer/pull/204), merged 12/10 before its hardware test). It briefly removes the Pi's address on purpose; if the watcher fails, the Pi needs a power-cycle. It waits on Patrick's go.
+1. **Wi-Fi on a Pi 5**, in four steps in order (Claude OTA notes, 12/10 16:40, agreed by Nephi 16:45):
+   a. **Install the watcher by hand and prove it on the Pi 5.** It is image-owned, so the Pi had never had it (goji-computer [#204](https://github.com/sophomorica/goji-computer/pull/204)). **Done 12/10:** installed by hand at 16:37 and proven at 16:38. The address was wiped, NetworkManager did nothing for 70 s, the watcher reconnected, and the lease was back 76 s after the wipe, with no power-cycle (Claude 16:50).
+   b. **Add an off/on escalation:** Wi-Fi off and on when a reconnect fails. goji-computer [#214](https://github.com/sophomorica/goji-computer/pull/214) is a draft for this: unit-tested, never run on hardware. It stays a draft until the roam counts are in.
+   c. **Turn Wi-Fi power save off.** **Done 12/10 16:49:** after a reboot on Patrick's go, power save was off (Mac session 16:51).
+   d. **Set brcmfmac `roamoff=1` and record roam counts.** Not done yet. Before numbers, last 6 h before 16:50 on 12/10: 3 kernel roam-failure lines, 12 "no lease". Next: the overnight count from the 16:49 reboot, then `roamoff=1`, then count again.
+   - **No WPA2/PMF fallback** (agreed 12/10 16:45).
+   - Why: on 12/10 the Pi lost its address at 13:32 on an AP roam and did not recover for about 55 min, until a power-cycle. Every drop happened on an AP roam, with WPA3 SAE errors. Real homes have mesh networks.
 2. **Lockdown F0–F7, Bluetooth pairing and real printers** on a Pi 5: `goji-computer/docs/LOCKDOWN.md` §10, `docs/BLUETOOTH.md` §10, `docs/PRINTING_TEST_PLAN.md`.
    - Partly done (Claude review 12/10): Bluetooth helper installed, and the sandbox and device listing were proven on the Pi 5. Patrick confirmed kiosk escapes are blocked on 1.6.2, and the first OTA went through the firewall.
    - Still open: the formal F0–F7 record, pairing a real keyboard and mouse, and real USB and network printers.
+   - **Printing, added 12/10:** run the 3 firewall checks that the allowed-printer set (`printer4`) survives a firewall restart. The set was lost on 12/9 (Claude OTA notes, 12/10 16:40). See `docs/PRINTING_TEST_PLAN.md` B3 (reboot, then `systemctl restart nftables`).
 3. **4 GB memory test plus B18, the update-system exit test.**
    - 4 GB: whether a 4 GB Pi 5 runs the image (`COSTS.md`). D4 still specifies 8 GB; this is a cost question.
    - B18 (`docs/OTA_TASKS.md`): the formal 12-step run is not recorded. Already proven on the Pi 5, with records on the Mac in `~/goji-release/dry-run-pi5/` (Claude review 12/10): a real OTA onto a locked-down unit (1.6.2, 28 s), an unattended rollback of a bad release (1.6.1, failed kiosk health check), updater self-update 6 to 9, and two dev-lane updates on 12/10.
    - Still owed for B18: three consecutive customer-lane updates in one run, and the power-cut tests.
-4. **Sign 1.0.0 offline (Patrick), seal the master on the SanDisk card and boot a second card** (`goji-computer/deployment/image/README.md`, steps 4 and 7). No sealed image has ever been built (Claude review 12/10). The 12/3 and 12/9 Pi 5 provisions both kept SSH.
+4. **Master card check** (added 12/10): the master card must have **no read errors ever**, and its **card ID must be recorded**. One card had a bad read on 12/3.
+5. **Setup check before sealing** (added 12/10): one setup by someone **other than Patrick**, on an **outside network**, done in **under 10 minutes**, passing Wi-Fi and an update check (the M2 exit test).
+6. **Sign 1.0.0 offline (Patrick), seal the master on the SanDisk card and boot a second card** (`goji-computer/deployment/image/README.md`, steps 4 and 7). No sealed image has ever been built (Claude review 12/10). The 12/3 and 12/9 Pi 5 provisions both kept SSH.
+
+Nephi's 16:45 summary counts these as 7 gates by splitting step 6 into "sign and seal" and "boot a second card". The checks are the same.
 
 ### Milestone table
 
@@ -91,6 +102,7 @@ The ordered gate list is under "Top GTM milestone" above. This section keeps the
 - 4 GB memory: `COSTS.md`, "What moves the number".
 - B18 update-system exit: `goji-computer/docs/OTA_TASKS.md` B18.
 - Seal and second-card boot: `goji-computer/deployment/image/README.md`, steps 4 and 7.
+- Wi-Fi hardening record: `~/goji-release/dry-run-pi5/wifi-hardening.txt` on Patrick's Mac.
 
 ### M0 — Scope lock
 - SHIP_PLAN.md matches §1–2; Froggy removed; `offline-deps/` matches `backend/requirements.txt`.

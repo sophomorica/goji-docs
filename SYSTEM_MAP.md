@@ -1,6 +1,6 @@
 # Goji system map
 
-Status: DRAFT · Written 2026-12-10 by the Goji bot (Goji product owner) · **Updated 2026-12-11**: Claude's review corrections (15:14 entry in `~/goji-sync/CLAUDE.md`), Release's store status, and the image-freeze order from GTM_PLAN.md · Read-only survey, nothing changed
+Status: DRAFT · Written 2026-12-10 by the Goji bot (Goji product owner) · **Updated 2026-12-11**: merged with `main` after #18 (Speed Read repo renamed `goji-speed-reader`); freeze gates updated with Claude's OTA notes (12/10 16:40); earlier on 12/10, Claude's review corrections (15:14 entry in `~/goji-sync/CLAUDE.md`), Release's store status, and the image-freeze order from GTM_PLAN.md · Read-only survey, nothing changed
 Audience: Patrick's Claude Code session, Nephi (Chief of Staff) and every bot working on Goji.
 Plan of record: [`GTM_PLAN.md`](GTM_PLAN.md) on `main`. Top GTM milestone: the **image freeze**, target end of December 2026. **This file does not change any decision.** It says what exists, who owns it and what's next. When the two disagree, GTM_PLAN.md wins.
 
@@ -31,13 +31,13 @@ The Goji computer is a Raspberry Pi 5 (8 GB) kiosk for kids. It runs offline: a 
 | Managed systemd units | goji-computer `deployment/systemd/` + `updater/image-units/` | `goji-computer.service` (app), `goji-migrate.service`; image-owned: `goji-updater` (+ timer, path, rescue), `goji-boot-guard`, `goji-boot-check`, `goji-first-boot`, `goji-wifi-sae`, `goji-wifi-watch`, `goji-bt-ensure`, `goji-printer-allow`, `goji-lockdown-status`, `kiwix`. `goji-sync.service` is listed as **disable** in v1 | in build | **Claude only** |
 | Older deploy scripts | goji-computer `deployment/*.sh` (setup-pi, quick-deploy, rebuild-pi, setup-firewall, toggle-dev-mode) | Pre-image SSH deploy from the Mac. `setup-firewall.sh` is the old address-pinned firewall; the image does not use it | legacy | Claude (decide keep or delete) |
 | Books on the device | goji-computer `backend/scripts/download_gutenberg.py` → `/var/lib/goji/content/books/current/<id>.json` | 29 public-domain titles exported from Project Gutenberg with PG header and trademark text stripped; loaded into `goji.db` on start; survive factory reset | in build (baked since #146) | Engineer (list and script); Claude (bake step) |
-| Book covers | Designer's set (`/workspace/goji-book-covers/` on the box) + open PR #206 | Decided 12/10: Designer's gold-on-cloth covers (Patrick: "i like these. they are awesome") replace both the cream sketch set and the plain cloth drawing. #206 (Book tile design session, `claude/great-shannon-flwfog`) adds a book-opening animation; it keeps that, shows Designer's gold image as the cover, and uses the cloth drawing only as a fallback (see §3c) | in build | Designer (images) → Engineer wires (#211, draft); Book tile design session (#206) |
+| Book covers | Designer's set (`/workspace/goji-book-covers/` on the box) + open PR #206 | Decided 12/10: Designer's gold-on-cloth covers (Patrick: "i like these. they are awesome") replace both the cream sketch set and the plain cloth drawing. #206 (Book tile design session, `claude/great-shannon-flwfog`) adds a book-opening animation; it keeps that, shows Designer's gold image as the cover, and uses the cloth drawing only as a fallback (see §3c). #206 and #211 both merged 12/10 and reached the home Pi in ship 3 (19:21) | on the home Pi (dev build); ships in the image | Designer (images) → Engineer wired (#211); Book tile design session (#206) |
 | Printing | image (`setup-printing.sh`, printer helpers, IPP/mDNS firewall rows) + app (`backend/printing`, Settings) | Local USB and network printers, plus "Save to USB drive". Moved into v1 by D19 | built, **not run on hardware** | Claude (image) / Engineer (app) |
 | Bluetooth keyboards and mice | image (`goji-bt-admin`, bluez config) + app (Settings → Keyboards and mice) | Pair keyboards and mice only; root-only bus | built, **partly run on hardware**: helper installed, sandbox and device listing proven on the Pi 5; pairing a real keyboard and mouse (BLUETOOTH.md §10) not run (Claude review 12/10) | Claude (image) / Engineer (app) |
 | Internet lockdown | image `nftables-goji.conf`, sysctl, Chromium policy; `docs/LOCKDOWN.md` | D17: the kiosk user gets no network on any interface; only root (updater) and the clock go out | built, **partly run on hardware**: Patrick confirmed kiosk escapes are blocked on 1.6.2, and the first OTA went through the firewall; the formal F0–F7 plan is not recorded (Claude review 12/10) | Claude |
 | Docs inside the repo | goji-computer `docs/` (LOCKDOWN, BLUETOOTH, PRINTING, PRINTING_TEST_PLAN, OTA_DESIGN, OTA_TASKS, IMAGE_DRY_RUN, ARCHITECTURE, OPERATIONS) + root (README, SHIP_PLAN, TODO, AUDIT, TESTING) | Design and test plans | mixed: test plans current, several root docs stale (§3) | Claude (OTA/image docs), Engineer (app docs) |
 
-Open goji-computer PRs (checked 12/10 ~3:40 PM ET): #206 book covers and opening (Book tile design session), #207 and #209 phone layout fixes (Engineer), #210 demo click-through e2e at phone and kiosk size (Engineer), #211 designer covers for the built-in books (Engineer, draft until #206 merges), #159 draft sync groundwork for U3 (OTA/GTM Claude session, parked, not v1). #205 (Notebook session) and #208 merged on 12/10. Session owners per Claude review 12/10.
+Open goji-computer PRs (checked 12/11 morning): #214 Wi-Fi watcher escalation and power save off (OTA/GTM Claude session, draft, hardware-gated), #159 draft sync groundwork for U3 (OTA/GTM Claude session, parked, not v1). Merged on 12/10: #205, #206, #207, #208, #209, #210, #211 (covers), #212 (SHIP_PLAN banner), #213 and #215. The home Pi 5 runs dev build 1.6.3-dev.1796948314 from `main` `6448d0c` (ship 3, 12/10 19:21). Session owners per Claude review 12/10.
 
 ### 1b. Cloud pieces the device touches
 
@@ -165,19 +165,21 @@ Data rules that hold the picture together: no child data leaves the device (D2);
 
 | # | Gap | Evidence | Risk |
 |---|---|---|---|
-| G5 | **First to test** (Claude review 12/10): Wi-Fi watcher (#204) merged before its Pi test | Release's 12/10 note; test ready through the Mac session, waits on Patrick's go (it may need a power-cycle) | Image-owned; a bad watcher could flap Wi-Fi on every unit |
+| G5 | **First gate.** Wi-Fi on the Pi 5, four steps in order (Claude OTA notes 12/10 16:40): (a) install the watcher by hand and prove it, (b) off/on escalation (goji-computer #214, draft), (c) Wi-Fi power save off, (d) brcmfmac `roamoff=1` with roam counts. No WPA2/PMF fallback. | (a) **proven 12/10 16:38**: installed by hand, reconnected 76 s after the address was wiped. (c) **off since 12/10 16:49** after a reboot. (b) written, never run on hardware. (d) not done; before counts: 3 roam-failure lines, 12 "no lease" in 6 h. On 12/10 at 13:32 the Pi lost its address on an AP roam and stayed offline about 55 min until a power-cycle | Image-owned; a bad watcher could flap Wi-Fi on every unit |
 | G2 | Lockdown device plan F0–F7: partly run, formal plan not recorded | Patrick confirmed kiosk escapes are blocked on 1.6.2, and the first OTA went through the firewall (Claude review 12/10). F0 asks whether Chromium even reads the policy file | If F0 fails, every browser lock is decorative |
 | G4 | Bluetooth: partly run; pairing a real keyboard and mouse not run | Helper installed; sandbox and device listing proven on the Pi 5 (Claude review 12/10) | Image-owned pieces can't be fixed by OTA |
-| G3 | Printing plan not run on real printers | PRINTING_TEST_PLAN.md: "Nothing in printing has run on hardware yet" | Same |
+| G3 | Printing plan not run on real printers | PRINTING_TEST_PLAN.md: "Nothing in printing has run on hardware yet". Added 12/10: run the 3 firewall checks that the allowed-printer set (`printer4`) survives a firewall restart; the set was lost on 12/9 (plan B3) | Same |
 | G6 | 4 GB memory test not done | COSTS.md "What moves the number" | Cost lever only; D4 stays 8 GB |
 | G1 | B18, the update-system exit test: formal 12-step run not recorded | Proven on the Pi 5 since #104 (Claude review 12/10, records in `~/goji-release/dry-run-pi5/`): real OTA onto a locked-down unit, unattended rollback of a bad release, updater self-update 6 to 9, two dev-lane updates. Still owed: three consecutive customer-lane updates in one run, and the power-cut tests | "Updatable device" is not proven end to end, but less is left than it looks |
-| G7 | Master image not sealed on SanDisk and booted on a second card | GTM freeze gate 4; image README steps 4–7. No sealed image has ever been built; the 12/3 and 12/9 Pi 5 provisions kept SSH (Claude review 12/10) | No golden image exists to ship or to put in the reflash guide |
+| G7 | Master image not sealed on SanDisk and booted on a second card | GTM freeze gate 6; image README steps 4–7. No sealed image has ever been built; the 12/3 and 12/9 Pi 5 provisions kept SSH (Claude review 12/10) | No golden image exists to ship or to put in the reflash guide |
+| G8 | Master card check (added 12/10, freeze gate 4) | The master card must have no read errors ever, and its card ID must be recorded. One card had a bad read on 12/3 | A card that misreads would ship in every unit from that master |
+| G9 | Setup check before sealing (added 12/10, freeze gate 5) | One setup by someone other than Patrick, on an outside network, in under 10 minutes, passing Wi-Fi and an update check (M2 exit) | Nobody but Patrick has set up a unit end to end |
 
 ### 3b. Stale or contradicting docs
 
 | Doc | Problem | Suggested fix (owner) |
 |---|---|---|
-| goji-computer `SHIP_PLAN.md` (7/7) | Different milestone numbers from GTM_PLAN, two SKUs incl. a downloadable image, Shopify, read-only root, "software is done; productization ~0%" | Add a one-line "superseded by goji-docs/GTM_PLAN.md" banner (agreed with Claude 12/10; Engineer may do it). `SHIP_PLAN.md` lives in **goji-computer**, not goji-docs, so it is not in this goji-docs batch |
+| goji-computer `SHIP_PLAN.md` (7/7) | Different milestone numbers from GTM_PLAN, two SKUs incl. a downloadable image, Shopify, read-only root, "software is done; productization ~0%" | **Done:** goji-computer [#212](https://github.com/sophomorica/goji-computer/pull/212) (merged 12/10) added the "Superseded" banner pointing to goji-docs `GTM_PLAN.md` |
 | goji-computer `README.md`, `TESTING.md`, `docs/ARCHITECTURE.md`, `docs/OPERATIONS.md` | "Last updated 2026-07-07"; pre-OTA deploy story (SSH to a fixed IP), nginx, "Offline voice narration" as future | Refresh after the freeze (Engineer) |
 | `deployment/image/README.md` | Says "Not yet run on hardware", but GTM_PLAN records the first golden build on a Pi 5 on 12/3 (#170) | Claude updates it in a draft PR of its own (Claude review 12/10; Claude-owned path) |
 | goji-computer `docs/CLOUD_SYNC_PLAN.md`, goji-docs `TODO.md` | Present parent app and School Day as the plan of record; v1 is device-only | Banner "U3, not v1" (Goji in the daily docs PR for goji-docs; Engineer for goji-computer) |
@@ -232,34 +234,36 @@ This is the ordered list the Goji bot sent Nephi on 12/10, restated from GTM_PLA
 |---|---|---|---|---|---|
 | 1 | v1 scope locked (device-only, OTA) | M0, D1–D19 | **Done** | Claude/Patrick | — |
 | 2 | Updater, release pipeline, OTA bucket, heartbeat merged | M1 code | **Done (code)** | Claude | — |
-| 3 | **Image-freeze gate 1:** Wi-Fi watcher test (#204) on the Pi 5 | Freeze gate 1 | Not run; test ready, waits on ★Patrick's go | ★Patrick (Claude guides) | Patrick's go |
+| 3 | **Image-freeze gate 1:** Wi-Fi on the Pi 5, four steps in order: (a) watcher installed by hand and proven, (b) off/on escalation (#214), (c) power save off, (d) `roamoff=1` + roam counts. No WPA2/PMF fallback | Freeze gate 1 | (a) proven 12/10 16:38 · (b) draft #214, not on hardware · (c) off since 12/10 16:49 · (d) not done | Claude + ★Patrick (go for hardware steps) | Overnight roam counts, then `roamoff=1` |
 | 4 | **Image-freeze gate 2a:** lockdown plan F0–F7 on a Pi 5 | Freeze gate 2 | Partly run; formal F0–F7 not recorded (Claude review 12/10) | ★Patrick (Claude guides) | — |
 | 5 | **Image-freeze gate 2b:** Bluetooth keyboard and mouse pairing | Freeze gate 2 | Partly run; real keyboard and mouse pairing not run (Claude review 12/10) | ★Patrick | A BT keyboard and mouse |
-| 6 | **Image-freeze gate 2c:** printing plan with a real USB and a real network printer | Freeze gate 2 | Not run | ★Patrick | Printers on hand |
+| 6 | **Image-freeze gate 2c:** printing plan with a real USB and a real network printer, including the 3 firewall checks that `printer4` survives a firewall restart (lost on 12/9) | Freeze gate 2 | Not run | ★Patrick | Printers on hand |
 | 7 | **Image-freeze gate 3a:** 4 GB memory test | Freeze gate 3 | Not run | ★Patrick (+ Supply for a 4 GB board price) | A 4 GB Pi 5 |
 | 8 | **Image-freeze gate 3b:** B18, the update-system exit test | Freeze gate 3 / M1 exit | Formal 12-step run not recorded; parts proven (see G1) | Claude + ★Patrick's hands on the Pi | Three consecutive customer-lane updates, power-cut tests |
-| 9 | **Image-freeze gate 4:** sign 1.0.0 offline, seal master on SanDisk, boot a second card | Freeze gate 4 / M2 exit | Not done; no sealed image has ever been built | ★Patrick (signing, flashing); Claude (recipe) | Gates 1–3 pass |
+| 9a | **Image-freeze gate 4:** master card has no read errors ever; record its card ID | Freeze gate 4 | Not done; one card had a bad read on 12/3 | ★Patrick; Claude (recipe) | Gates 1–3 pass |
+| 9b | **Image-freeze gate 5:** one setup by someone other than Patrick, on an outside network, under 10 minutes, passing Wi-Fi and an update check | Freeze gate 5 / M2 exit | Not done | A person who isn't Patrick; ★Patrick provides the unit | 9a |
+| 9 | **Image-freeze gate 6:** sign 1.0.0 offline, seal master on SanDisk, boot a second card | Freeze gate 6 / M2 exit | Not done; no sealed image has ever been built | ★Patrick (signing, flashing); Claude (recipe) | Gates 1–5 pass |
 | 10 | Supportability: reflash guide followed on a real unit, heartbeat seen live, Patrick diagnoses a unit he never touched | M3 | Factory reset (#139) and log export (#177) done; rest open | Claude + ★Patrick | Step 9 image |
 | 11 | Home test in two phases. **A:** Patrick's household, now through Christmas, on dev/beta builds ([checklist](PHASE_A_HOME_CHECKLIST.md)). **B:** 2 friend families, early January, on the sealed 1.0.0 image | M4 | A: can start now · B: after the freeze | Patrick (A runs at home); Supply (parts for B) | B: step 9 |
 | 12 | Selling setup: /goji fixed, quickstart card, privacy policy (lawyer), Stripe Payment Link (capped), VA sales tax, batch-build checklist | M5 | Drafts only | Marketing, Goji; ★Patrick for Stripe, lawyer, tax | Step 11 feedback for final copy |
 | 13 | First 5 sold → 20 sold | M5 exit | — | ★Patrick + all | Step 12 |
 
-The critical path is the gate order: step 3 → 4–6 → 7–8 → 9. Phase A of step 11 runs in parallel on dev/beta builds. Everything else can run in parallel without touching image-owned paths.
+The critical path is the gate order: step 3 → 4–6 → 7–8 → 9a → 9b → 9. Phase A of step 11 runs in parallel on dev/beta builds. Everything else can run in parallel without touching image-owned paths.
 
 ### 4b. Next 3 actions per owner
 
 **Patrick** (all ★ — nobody else can do these)
-1. Give the go for the Wi-Fi watcher test (gate 1), then one Pi 5 session for gate 2: lockdown F0–F7 (LOCKDOWN.md §10), Bluetooth pairing §10, then the printing plan with a real USB and network printer. Record pass/fail in Claude's session so it lands in GTM_PLAN.md.
-2. Gate 3: the 4 GB memory test and the rest of B18 (three consecutive customer-lane updates, power-cut tests). Then gate 4: sign 1.0.0 on the Mac, provision with `--seal` on the SanDisk card, `dd` it, and boot a second card (image README steps 4–7).
+1. Wi-Fi gate 1: let the overnight roam count finish, then give the go for `roamoff=1` and a re-count; #214's escalation gets its hardware test. Then one Pi 5 session for gate 2: lockdown F0–F7 (LOCKDOWN.md §10), Bluetooth pairing §10, then the printing plan with a real USB and network printer. Record pass/fail in Claude's session so it lands in GTM_PLAN.md.
+2. Gate 3: the 4 GB memory test and the rest of B18 (three consecutive customer-lane updates, power-cut tests). Then gates 4–5: check the master card has no read errors and record its card ID, and have someone other than Patrick set up a unit on an outside network in under 10 minutes. Then gate 6: sign 1.0.0 on the Mac, provision with `--seal` on the SanDisk card, `dd` it, and boot a second card (image README steps 4–7).
 3. Run phase A at home with the checklist. Still open: OK (or edit) the /goji "coming later" copy. Also set the GitHub Actions budget if not done.
 
 **Claude session** (owns updater/, release/, deployment/image/, deployment/systemd/, OTA contract and bucket)
 1. Guide Patrick through steps 3–9 and write each result into GTM_PLAN.md at the end of the session; open hardware-gated PRs as drafts.
 2. Update `deployment/image/README.md` (first build on a Pi 5 happened; record what step 4–7 found) and decide whether `ota-check` and the old `deployment/*.sh` scripts stay.
-3. Ship merged `main` to the home Pi with `dev_ship.sh` once the cover PR (#211, after #206) merges.
+3. Keep shipping merged `main` to the home Pi with `dev_ship.sh` as phase A finds issues. The covers (#206, #211) were shipped on 12/10 in ship 3.
 
 **Engineer** (app code by ticket; never Claude-owned paths)
-1. Get #207, #209 and #210 green (phone fixes and the demo click-through e2e) for Release to merge.
+1. Fix phase-A bugs from the home test as one-sentence tickets. (#207, #209 and #210 merged 12/10.)
 2. When Designer hands over the covers: wire them into the Reader with a 2:3 cover box, on top of #206 if Claude agrees.
 3. When Patrick OKs: one small site PR for the /goji "coming later" copy, plus re-sync `/goji/computer-demo` and `/goji/games` to current `main`. (Non-computer queue, lower priority: GOJ-5 Memory build 16, GOJ-3 Games, Speed Read 5-book TTS script capped at $30.)
 
@@ -270,7 +274,7 @@ The critical path is the gate order: step 3 → 4–6 → 7–8 → 9. Phase A o
 
 **Release**
 1. Sweep goji-* first: skip drafts; never merge PRs touching Claude-owned paths, list them for Nephi instead.
-2. Merge #207, #209 and #210 when CI is green and the head-check comment is posted; leave #206 (Book tile design session) to its session and Patrick.
+2. Merge ready goji-* PRs when CI is green and the rule comment is posted; leave Claude's draft #214 alone, since it is hardware-gated.
 3. Close or merge the stale Dependabot PRs on parked repos (goji_chat, goji-learner-app, goji-speed-reader) to stop spending Actions minutes.
 
 **Supply** (quotes only; no purchases without Patrick's approval and a budget)
