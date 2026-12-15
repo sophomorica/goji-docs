@@ -46,6 +46,7 @@ Everything else (history, science, coding, …) builds on these.
 | **[LESSON_PACKAGES.md](./LESSON_PACKAGES.md)** | **Interactive HTML lesson packages + player + task type (K–4 animation-heavy lessons)** — exemplar `lesson.science.k2.living.01` |
 | **[QUIZZES.md](./QUIZZES.md)** | Comprehension checks, generation later |
 | **[INTEGRATION.md](./INTEGRATION.md)** | **Anchor books, app chains, Kiwix research pairings** — how everything connects |
+| **[INTELLIGENCE.md](./INTELLIGENCE.md)** | **Proposal (2026-12-15):** per-skill evidence on the device, anchor-book packs, the parent report, first slice after the freeze |
 | **[PARENT_STANDING.md](./PARENT_STANDING.md)** | "Where the child stands" metrics spec (per pillar) |
 | **[paths/](./paths/PLAN.md)** | Parent assigns one skill and gets a lesson path. Survey, data shapes, and the framework build order. Content stays out. |
 | **[skills/](./skills/)** | **VA SOL coverage checklist** (math K–8 + HS courses, English 1–12, science, history — verified) |
