@@ -306,8 +306,10 @@ super fast or i would look for ways to import them." Wire shapes:
 
 ### Follow-ups (documented, not built)
 
-- **Where the web editor lives.** `gojicomputer.com/decks` is the placeholder
-  address in the app. Hosting is not decided.
+- **Where the web editor lives.** Hosting is not decided, and
+  `gojicomputer.com` did not resolve on 2026-12-18. Until an address is set
+  (`deckEditorAddress` in the app) the phone names none, so a parent is never
+  sent to a site that is not ours.
 - **Goji fixes that go with editing:** changing a deck that is already on the
   Goji restarts the child's progress on it; a deck removed in the cloud stays
   on the Goji; a "study this deck" school-day task does not exist yet. Until
