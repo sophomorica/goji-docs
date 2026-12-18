@@ -132,7 +132,7 @@ Wire shapes and verification rules: `goji_cloud/SYNC_API.md`, "Math modules".
 **App chrome (agreed 2026-08-01 — pair-first shell):**
 
 - **Unpaired** (no family / no claimed device): the app is a **full-screen Pair experience** — no tabs, nothing else to do yet.
-- **Paired:** bottom nav = **Family | Tasks | Content**. Family = the board below; Tasks = the Household Tasks bird's-eye + per-child editor (§10); Content = author/manage synced content.
+- **Paired:** bottom nav = **Family | Tasks | Content**. Family = the board below; Tasks = the Household Tasks bird's-eye + per-child editor (§10); Content = author/manage synced content. Flashcard decks in Content follow §11: made on a computer, reviewed and sent from the phone.
 - **Settings via the avatar** in the AppBar — Pair (add another device) and Computer live there, not as top-level tabs.
 
 **Home = family board** (amended 2026-08-18; layout SoT: `PARENT_APP_LAYOUT_STUDIO.html` + `PARENT_APP_DESIGN_SPEC.md` §4.2): glance-first per `PARENT_STANDING_UX.md` §2 — 2-up grid of child cards (day ring + name + ONE status word, **no numbers, no per-card buttons**) → tap child for detail. Per-child primary actions (Plan today / Start / Release) live on **child detail** and in the card **long-press** quick actions, not on the board face. Below the grid, a **“Needs you”** list is the board's single actionable surface: rows derived from synced signals (missed drills, journal awaiting read, drafts ready) — derivation only, no new wire in v1.
@@ -258,3 +258,71 @@ recurrence, templates, assign-one-to-many · optional soft parent “looks good�
    Tasks tab + editor; repository against the Supabase table.
 4. Tests: cloud RLS/idempotency; Pi cache merge, school-mode allow, toggle
    push; Flutter nav gate + repository units.
+
+---
+
+## 11. Flashcard decks: make on a computer, review on the phone (agreed 2026-12-18)
+
+Patrick: "As a parent im not going to want to hand jam every card and build
+decks on a phone. I'd either do it on a computer where i can bust them out
+super fast or i would look for ways to import them." Wire shapes:
+`goji_cloud/SYNC_API.md`, "Flashcard decks from a computer".
+
+### Locked decisions
+
+- **Decks are made on a computer.** A web deck editor with a spreadsheet-style
+  grid: type with Tab and Enter, paste rows from Sheets, Excel or a Quizlet
+  export, or import a CSV / TSV / TXT file. One deck holds all its cards (up
+  to 500).
+- **Sign-in is a "link a computer" code.** The phone shows a one-time code
+  (8 characters, 10 minutes); the parent types it in the browser. No email or
+  password. A parent can unlink a computer from the phone. (Patrick: "sounds
+  good".)
+- **A linked computer can only make drafts.** It sees the family's flashcard
+  decks and nothing else: no children, plans or messages.
+- **The phone reviews and sends.** The Library tab's Cards view lists drafts
+  ("To review") and decks already on the Goji. A parent opens a draft, fixes
+  cards if needed, and sends it to one or more children. Nothing reaches a
+  child before that step.
+- **AI generation needs a paywall** (Patrick's words). It comes after this,
+  always as a draft a parent reviews first. Until `content-generate` is
+  rewritten that way, no API key is set on it: today it writes unreviewed
+  cards straight to the child.
+- **Goji Memory code is reused, not copied.** Patrick: "we can reuse code all
+  day keep things DRY apps. Just because they are two products doesn't mean we
+  can't use the code. Future plan would be to have goji memory highly
+  functional and be able to sync into goji ecosystem for whatever you have."
+  The card list parser is the package `packages/goji_cards` in `goji-memory`;
+  the parent app pins it by git ref.
+
+### Parent app surfaces
+
+- **Library → Cards:** "Make decks on a computer" (link screen with the code,
+  a countdown and the list of linked computers), "To review", "On the Goji",
+  and "New deck" for a quick one on the phone (type cards or paste a list).
+- **Web deck editor:** a second entry point of the parent app
+  (`lib/main_deck_editor.dart`, built for the web). Link screen, deck list,
+  grid editor.
+
+### Follow-ups (documented, not built)
+
+- **Where the web editor lives.** Hosting is not decided, and
+  `gojicomputer.com` did not resolve on 2026-12-18. Until an address is set
+  (`deckEditorAddress` in the app) the phone names none, so a parent is never
+  sent to a site that is not ours.
+- **Goji fixes that go with editing:** changing a deck that is already on the
+  Goji restarts the child's progress on it; a deck removed in the cloud stays
+  on the Goji; a "study this deck" school-day task does not exist yet. Until
+  these land, the phone shows decks on the Goji read-only.
+- **AI generation** behind the paywall, reusing Goji Memory's generator.
+- **A library of ready-made decks** on gojicomputer.com ("add to my Goji",
+  CSV download for unpaired units).
+- **Goji Memory decks into the Goji ecosystem.**
+
+### Build order (first slice)
+
+1. `goji-memory`: the parser becomes `packages/goji_cards`.
+2. Cloud: migration `20261218180000` (link codes, linked computers, `draft`
+   status and the computer's row rules). No function change.
+3. App: shared deck model and store, the web deck editor, the phone's Cards
+   view, deck screen and link screen.
