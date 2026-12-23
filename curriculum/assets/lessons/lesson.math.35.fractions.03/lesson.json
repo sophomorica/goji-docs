@@ -1,0 +1,26 @@
+{
+  "format": 2,
+  "id": "lesson.math.35.fractions.03",
+  "title": "Fractions with unlike pieces",
+  "subject": "math",
+  "band": "35",
+  "grade_hint": "5",
+  "skill": "5.CE.2",
+  "va_sol": ["5.CE.2"],
+  "objectives": ["obj.math.35.fractions.03"],
+  "comes_after": ["4.CE.3"],
+  "duration_min": 10,
+  "stages": ["teach"],
+  "completion": "goji-module-finished",
+  "module_id": "anim.math.5.fractions.01",
+  "teach": {
+    "parent_card": "Fold two paper strips of the same length, one in halves and one in thirds. Ask how to fold both so all the pieces match. Then add one half and one third."
+  },
+  "practice": [
+    { "app": "math", "module": "fractions", "levels": [7, 8], "note": "Add and subtract fractions with unlike denominators." }
+  ],
+  "check": { "kind": "new_problems", "source": { "app": "math", "module": "fractions", "levels": [7, 8] }, "n_items": 10, "pass": 8 },
+  "reduced_motion": true,
+  "version": 1,
+  "entry": "index.html"
+}

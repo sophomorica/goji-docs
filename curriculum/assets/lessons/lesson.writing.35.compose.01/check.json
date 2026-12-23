@@ -1,0 +1,57 @@
+{
+  "skill": "5.W.2",
+  "kind": "parent",
+  "draw": "One prompt this child has not had before. The child writes alone. A parent answers the three questions in lesson.json.",
+  "prompts": [
+    {
+      "id": "w2-01",
+      "genre": "explain",
+      "text": "Explain how to do something you are good at, so that a friend could do it too."
+    },
+    {
+      "id": "w2-02",
+      "genre": "explain",
+      "text": "Explain how one animal stays alive where it lives."
+    },
+    {
+      "id": "w2-03",
+      "genre": "persuade",
+      "text": "Tell your family about one thing that should change at home, and get them to agree."
+    },
+    {
+      "id": "w2-04",
+      "genre": "persuade",
+      "text": "Pick a book. Get someone who has never heard of it to read it."
+    },
+    {
+      "id": "w2-05",
+      "genre": "explain",
+      "text": "Explain what one person in your book wants, and what is in the way."
+    },
+    {
+      "id": "w2-06",
+      "genre": "describe",
+      "text": "Describe a place you know well, so that someone could picture it with their eyes closed."
+    },
+    {
+      "id": "w2-07",
+      "genre": "explain",
+      "text": "Explain why something in nature happens, like rain, rust or shadows."
+    },
+    {
+      "id": "w2-08",
+      "genre": "persuade",
+      "text": "Your town has money for one new thing. Say what it should be and why."
+    }
+  ],
+  "examples": {
+    "yes": {
+      "text": "A garden spider catches its food without chasing it. First, it spins a round web between two plants. Then it sits very still with its feet on the threads. When a fly hits the web, the threads shake, and the spider feels it. By staying in one place, it lets dinner come to the door.",
+      "why": "One big idea at the top. Every sentence helps it, in order. The ending comes back to the idea in new words."
+    },
+    "not_yet": {
+      "text": "Spiders are cool. They have eight legs. My cousin is scared of them. The web shakes when a fly hits it. Some spiders live in Australia. Spiders are cool.",
+      "why": "The first sentence could cover anything about spiders. The other sentences don't build on each other. The ending repeats the beginning."
+    }
+  }
+}

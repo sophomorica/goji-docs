@@ -20,7 +20,8 @@ After this lesson, the child can build a paragraph that works like a machine: a 
 | Step | Pattern | Minutes | Activity | Goji tool | Media |
 |------|---------|---------|----------|-----------|-------|
 | 1 | Hook | 3 | Parent reads a "broken machine" paragraph aloud: topic sentence about Mowgli being brave, then a detail about wolves, a detail about what's for dinner, a detail about bicycles. Child hunts the parts that don't feed the machine | (off-device, current anchor) | — |
-| 2 | **Teach** | 6 | **Parent models live** (animation: none — modeled live): build one paragraph about the current anchor chapter, thinking aloud. Topic sentence = **one claim** ("Shere Khan gets other animals to do his work"). Each detail must pass the feed test: *does this feed the topic sentence?* Closer says the idea again in new clothes — no "In conclusion," no copy-paste | (off-device, current anchor) | none — modeled live |
+| 2 | **Teach** | 10 | Put cut-up strips in order until each one leans on the one before. Lift out a true sentence that does not belong. Choose linking words, words that fit the job, and an ending | interactive lesson [`index.html`](../../../assets/lessons/lesson.writing.35.compose.01/index.html) (no player on the Goji yet) | — |
+| 2b | Teach, off the screen | 6 | **Parent models live** (animation: none — modeled live): build one paragraph about the current anchor chapter, thinking aloud. Topic sentence = **one claim** ("Shere Khan gets other animals to do his work"). Each detail must pass the feed test: *does this feed the topic sentence?* Closer says the idea again in new clothes — no "In conclusion," no copy-paste | (off-device, current anchor) | none — modeled live |
 | 3 | **Practice** | 8 | Guided build: parent supplies a topic sentence about the chapter just read; child hunts 2 details **from the book** that feed it, says the closer aloud, then writes the paragraph. Parent runs the feed test on each detail with them | writing, reader | — |
 | 4 | **Comprehension** | 8 | Solo paragraph from the prompt bank, on the current anchor, ≥ 80 words. Parent reviews against the checklist and signs off | writing | — |
 
@@ -49,3 +50,9 @@ After this lesson, the child can build a paragraph that works like a machine: a 
 - Prereq: `lesson.writing.35.grammar.02` — compound sentences give the paragraph its joints.
 - Prompt bank: [`../prompt-banks/35.md`](../prompt-banks/35.md); this lesson's checklist is the rubric line those prompts carry.
 - Misconception to watch: "more sentences = better paragraph." The machine teaches the opposite — a stray detail *weakens* it. Length comes from elaborating feeders, not adding strays.
+
+## 7. Grade 5 pilot (2026-12-22): skill 5.W.2
+
+- **Check for the pilot:** the child writes one paragraph alone, and a parent answers three questions, yes on all three to pass ([`check.json`](../../../assets/lessons/lesson.writing.35.compose.01/check.json): eight prompts, one example that is there and one that is not yet).
+- **What each step teaches:** 1 and 2, topic sentence and order (5.W.2.A.i, ii). 3, linking words (iii). 4, words that fit the tone (ii). 5, the ending (iv).
+- **Not in the lesson:** linking one paragraph to another (part of iii).

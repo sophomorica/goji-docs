@@ -6,6 +6,7 @@ Usage: python3 validate_package.py <lesson.id> [more ids...] [--all] [--fast]
 Exit 0 and prints PASS per package when green.
 """
 import json, os, re, sys, threading, functools, http.server, socketserver
+import validate_teach  # format 2: teach-only lessons
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CURR = os.path.dirname(os.path.dirname(HERE))  # curriculum/
@@ -131,6 +132,10 @@ def play(lid):
             except OSError: pass
     return msgs
 
+def is_format2(lid):
+    try: return json.load(open(os.path.join(LESSONS, lid, "lesson.json"))).get("format") == 2
+    except (OSError, ValueError): return False
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     fast = "--fast" in sys.argv
@@ -138,9 +143,10 @@ def main():
         args = sorted(d for d in os.listdir(LESSONS) if d.startswith("lesson.") and os.path.isdir(os.path.join(LESSONS,d)))
     bad = 0
     for lid in args:
-        msgs = structural(lid)
+        fmt2 = is_format2(lid)
+        msgs = (validate_teach.structural if fmt2 else structural)(lid)
         if not msgs and not fast:
-            try: msgs = play(lid)
+            try: msgs = (validate_teach.play if fmt2 else play)(lid)
             except Exception as e: msgs = [f"playthrough crashed: {e}"]
         if msgs:
             bad += 1

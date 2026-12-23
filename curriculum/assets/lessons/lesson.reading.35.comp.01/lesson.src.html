@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson</title>
+<style>
+/*SHELL_CSS*/
+.sky{position:relative;height:118px}
+.umb{position:absolute;bottom:0;height:112px;transition:left .5s ease-in-out,width .5s ease-in-out,opacity .3s;padding:0 4px}
+.umb svg{position:absolute;inset:0;width:100%;height:100%}
+.umb.none{opacity:0}
+.row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.row.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.row.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.card{border:2px solid var(--line);border-radius:14px;background:var(--cream);padding:10px;line-height:1.25;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;text-align:left;overflow-wrap:break-word}
+.card .tag{color:var(--mute);min-height:21px;color:color-mix(in srgb,var(--mute) 75%,var(--ink))}
+.card.dry{border-color:var(--leaf);background:var(--leaf-wash)}
+.card.dry .tag{color:var(--leaf-ink)}
+.card.wet{background:color-mix(in srgb,var(--mute) 26%,var(--paper));border-style:dashed;border-color:var(--mute)}
+.card.wet .tag{color:var(--ink)}
+.card.guest{border-style:dotted;border-color:var(--seal);background:var(--seal-wash)}
+.card.guest .tag{color:var(--seal-ink)}
+.rain{position:absolute;inset:0;display:grid;grid-template-columns:inherit;pointer-events:none}
+.drop{position:absolute;top:0;width:3px;height:16px;border-radius:3px;background:color-mix(in srgb,var(--mute) 70%,var(--paper));animation:fall .7s linear 4 both}
+@keyframes fall{from{transform:translateY(-20px);opacity:0}20%{opacity:1}to{transform:translateY(100px);opacity:.75}}
+.says{text-align:center;font-weight:700;font-size:21px;min-height:28px}
+.halves{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.halves>div{display:flex;flex-direction:column;gap:8px;flex:1 1 280px;max-width:430px}
+.points{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;align-items:stretch}
+.point{border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:240px;text-align:left;justify-content:flex-start}
+.point b{font-size:19px}
+.point span{font-size:17px;border-radius:10px;padding:6px 8px;background:var(--leaf-wash);border:1px solid var(--leaf)}
+.point.out span{background:color-mix(in srgb,var(--mute) 20%,var(--paper));border:1px dashed var(--mute)}
+.cur{font-size:22px;font-weight:700;text-align:center;min-height:60px;display:grid;place-items:center}
+.slots{display:grid;gap:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.slot{display:grid;align-content:center;gap:2px;border:2px dashed var(--mute);border-radius:14px;padding:10px 14px;min-height:96px}
+.slot.full{border:2px solid var(--leaf);background:var(--leaf-wash)}
+.slot.next{border-color:var(--seal);background:var(--cream)}
+.story{font-size:19px;line-height:1.4;margin:0;align-self:center}
+@media(max-width:600px){.row,.row.four,.row.five{grid-template-columns:1fr 1fr}.card{min-height:112px}.sky{height:80px}.umb{height:76px;left:0!important;width:100%!important}.drop,.card.hide{display:none}.points{grid-template-columns:1fr}.point{min-height:80px}.two{grid-template-columns:1fr}.slot{min-height:60px}}
+</style>
+</head>
+<body>
+<script>
+/*SHELL_JS*/
+</script>
+<script>
+'use strict';
+const h=Goji.h;
+const CUES={
+  'b1.intro':'Four sentences are standing in the rain. Open an umbrella and see who it covers.',
+  'b1.small':'That umbrella is only about ink. Three sentences got wet.',
+  'b1.wide':'Everyone is dry, but look who walked in. That umbrella could cover a whale, so it tells us nothing special.',
+  'b1.fit':'Changing color, ink, squeezing, losing an arm. All four are ways to escape. No strangers fit.',
+  'b1.pick':'You tried all three. Which one keeps these four dry and lets no strangers in?',
+  'b1.missSmall':'Look at the wet ones. That umbrella is too small.',
+  'b1.missWide':'The whale would fit under that one too. It is too wide.',
+  'b1.done':'That sentence is the main idea. The four it covers are the details.',
+  'b2.intro':'This time the umbrella is hiding in the paragraph. Tap the sentence that could cover all the others.',
+  'b2.spines':'It comes first, but it only talks about spines. First does not mean main.',
+  'b2.roots':'That one only talks about roots. Look at who got wet.',
+  'b2.stem':'That one only talks about the stem. Look at who got wet.',
+  'b2.skin':'That one only talks about skin. Look at who got wet.',
+  'b2.done':'Spines, roots, stem and skin all save water. The main idea was in the middle this time.',
+  'b3.intro':'Nobody wrote the main idea here. Build it. Pick who it is about and what the paragraph says about them.',
+  'b3.test':'Now open it.',
+  'b3.fit':'Honeybees is only the topic. What they do makes it a main idea. You wrote that one yourself.',
+  'b3.insects':'That says all insects dance. Moths and ants just walked in. This paragraph is about one insect.',
+  'b3.vague':'True, but it would cover anything about them. Say what these four sentences are telling you.',
+  'b3.small':'Following is only the last sentence. The other three got wet.',
+  'b4.intro':'A writer wants a school garden and makes two points. Which point does each sentence help prove?',
+  'b4.next':'Yes, that helps prove it. Here is the next one.',
+  'b4.learn':'Ask what it proves. Does this one show learning?',
+  'b4.money':'Ask what it proves. Does this one show money saved?',
+  'b4.opinion':'That is how the writer feels. It does not prove either point.',
+  'b4.fact':'This one can be checked, and it helps a point. Which one?',
+  'b4.done':'Reasons and facts helped prove a point. The opinion was left in the rain.',
+  'b5.intro':'Now shrink a whole story. Read it, then find the sentence that says what happened.',
+  'b5.how':'Now find how it happened.',
+  'b5.why':'Now find why it matters.',
+  'b5.tiny':'True, but the story still works without it. Leave the tiny things behind.',
+  'b5.other':'That belongs in a summary, but it answers a different question.',
+  'b5.done':'What happened, how, and why it matters. Three sentences, and the whole story is still there.',
+  'close':'You finished. Now a real page is waiting for you.',
+};
+
+// ---- the umbrella: cards in columns, an umbrella over columns [from, to)
+const CANOPY='<svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M100 4 C40 4 6 48 2 92 Q18 76 34 92 Q50 76 67 92 Q84 76 100 92 Q116 76 133 92 Q150 76 166 92 Q182 76 198 92 C194 48 160 4 100 4Z" fill="#C6392F"/><path d="M100 4 C80 24 68 60 67 92 M100 4 C120 24 132 60 133 92" fill="none" stroke="#FBF6EE" stroke-opacity=".45" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
+function scene(cards,cover,opts){
+  opts=opts||{};
+  const n=cards.length,open=!!cover;
+  const inside=i=>open&&i>=cover[0]&&i<cover[1];
+  const sky=h('div.sky',{'aria-hidden':'true'});
+  if(!opts.calm)cards.forEach((c,i)=>{
+    if(inside(i)||c.guest)return;
+    for(let k=0;k<4;k++)sky.append(h('i.drop',{style:`left:${(i+.16+k*.22)/n*100}%;animation-delay:${k*.17}s`}));
+  });
+  const umb=h('div.umb'+(open?'':'.none'),{html:CANOPY,style:open?`left:${cover[0]/n*100}%;width:${(cover[1]-cover[0])/n*100}%`:'left:40%;width:20%'});
+  sky.append(umb);
+  const row=h('div.row'+(n===4?'.four':n===5?'.five':''),{},cards.map((c,i)=>{
+    const dry=inside(i),kind=c.guest?(dry?'.guest':'.hide'):open?(dry?'.dry':'.wet'):'';
+    const word=!open?'':c.guest?'stranger':c.top?'umbrella':dry?'dry':'wet';
+    return h((c.tap?'button':'div')+'.card'+kind,c.tap?{onclick:c.tap,key:'c'+i}:{},h('span',{},c.text),h('span.tag',{},word));
+  }));
+  return [h('div.says',{},opts.says||''),sky,row];
+}
+const seen=new Set();
+
+const OCTO=[
+  {text:'A whale sings to other whales.',guest:1},
+  {text:'It squirts dark ink to hide behind.'},
+  {text:'It changes color to match the rocks.'},
+  {text:'It squeezes into cracks a shark cannot enter.'},
+  {text:'It can lose an arm and grow a new one.'},
+  {text:'A crab grows a new shell.',guest:1}];
+const TOPS=[
+  {k:'small',text:'An octopus can squirt ink.',cover:[1,2]},
+  {k:'wide',text:'Sea animals do amazing things.',cover:[0,6]},
+  {k:'fit',text:'An octopus has many ways to escape danger.',cover:[1,5]}];
+
+const BEATS=[
+{id:'umbrella',play(t){
+  seen.clear();let on=null,picking=false;
+  function show(){
+    t.draw(...scene(OCTO,on&&on.cover,{says:on?on.text:''}));
+    const btns=t.controls(TOPS.map(u=>({label:u.text,on:u===on,tap:()=>tap(u)})),true);
+    t.expect(()=>picking?btns[2]:btns[TOPS.findIndex(u=>!seen.has(u.k))]);
+  }
+  function tap(u){
+    on=u;
+    if(picking){
+      show();
+      if(u.k==='fit')return t.done('b1.done');
+      return t.say(u.k==='small'?'b1.missSmall':'b1.missWide');
+    }
+    seen.add(u.k);
+    if(seen.size===3){
+      picking=true;show();
+      // the last umbrella still gets its own line, then the question
+      t.say('b1.'+u.k);
+      const [b]=t.controls([{label:'I tried all three',go:true,tap(){on=null;show();t.say('b1.pick');}}]);
+      t.expect(()=>b);
+    }else{show();t.say('b1.'+u.k);}
+  }
+  show();t.say('b1.intro');
+}},
+{id:'hiding',play(t){
+  const S=[
+    {k:'spines',text:'A saguaro cactus has thin spines that lose very little water.'},
+    {k:'roots',text:'Its roots spread wide to catch a quick rain.'},
+    {k:'main',text:'The whole cactus is built to save water.'},
+    {k:'stem',text:'Its thick stem swells up to store water.'},
+    {k:'skin',text:'Its waxy skin keeps water in.'}];
+  let done=false;
+  function show(i){
+    const picked=i==null?null:S[i],all=picked&&picked.k==='main';
+    t.draw(...scene(S.map((s,j)=>({text:s.text,top:all&&j===i,tap:done?null:()=>tap(j)})),
+      i==null?null:all?[0,5]:[i,i+1],{says:picked?picked.text:'A paragraph about a desert plant',calm:!picked}));
+    t.expect(()=>document.querySelectorAll('.card')[2]);
+  }
+  function tap(i){
+    done=S[i].k==='main';
+    show(i);
+    if(done)t.done('b2.done');else t.say('b2.'+S[i].k);
+  }
+  show();t.say('b2.intro');
+}},
+{id:'build',play(t){
+  const D=[
+    {text:'Moths fly toward light at night.',guest:1},
+    {text:'A bee that finds flowers flies home and dances.'},
+    {text:'The angle of her dance shows which way to fly.'},
+    {text:'A longer dance means the flowers are farther away.'},
+    {text:'The other bees follow the dancer, then fly out.'},
+    {text:'Ants leave a trail of scent.',guest:1}];
+  const H=[D[0],...D.slice(1,5),D[5]];
+  const BEE=[{text:'A queen bee lays the eggs.',guest:1},...D.slice(1,5),{text:'Bees make honey for winter.',guest:1}];
+  const WHO=['Insects','Honeybees'],WHAT=['are very interesting','follow a dancer','dance to show where flowers are'];
+  let who=null,what=null,opened=false,won=false;
+  function judge(){
+    if(what===1)return ['small',[4,5],who?BEE:H];
+    if(what===0)return ['vague',[0,6],who?BEE:H];
+    return who===0?['insects',[0,6],H]:['fit',[1,5],BEE];
+  }
+  function show(){
+    const says=(who==null?'Who?':WHO[who])+' '+(what==null?'… does what?':WHAT[what])+(who!=null&&what!=null?'.':'');
+    const j=opened?judge():null;
+    t.draw(...scene(j?j[2]:BEE,j&&j[1],{says,calm:!j}));
+    if(won)return;
+    const mk=(list,cur,set)=>list.map((x,i)=>({label:x,on:cur===i,tap(){set(i);opened=false;show();if(who!=null&&what!=null)t.say('b3.test');}}));
+    const btns=t.controls([...mk(WHO,who,i=>who=i),...mk(WHAT,what,i=>what=i),
+      {label:'Open it',go:true,off:who==null||what==null,tap(){
+        opened=true;const k=judge()[0];won=k==='fit';show();
+        if(won)t.done('b3.fit');else t.say('b3.'+k);
+      }}]);
+    t.expect(()=>who!==1?btns[1]:what!==2?btns[4]:btns[5]);
+  }
+  show();t.say('b3.intro');
+}},
+{id:'points',play(t){
+  const S=[
+    {to:0,text:'Science classes watch the seeds sprout.'},
+    {to:1,text:'The kitchen picks tomatoes instead of buying them.'},
+    {to:2,text:'A garden is the prettiest thing a school can have.'},
+    {to:1,text:'Last spring the garden grew $200 worth of food.'},
+    {to:0,text:'Students measure the plants in math class.'}];
+  const P=['A garden helps students learn.','A garden helps the school save money.','Leave it in the rain'];
+  const put=[[],[],[]];let i=0;
+  function show(){
+    const cur=S[i];
+    const cols=P.map((p,k)=>h(cur?'button.point'+(k===2?'.out':''):'div.point'+(k===2?'.out':''),cur?{onclick:()=>tap(k),key:'p'+k}:{},h('b',{},p),put[k].map(x=>h('span',{},x))));
+    t.draw(h('div.cur',{},cur?'“'+cur.text+'”':'Every sentence found its place.'),h('div.points',{},cols));
+    t.expect(()=>cur&&cols[cur.to]);
+  }
+  function tap(k){
+    const cur=S[i];
+    if(k!==cur.to)return t.say(cur.to===2?'b4.opinion':k===2?'b4.fact':k===0?'b4.learn':'b4.money');
+    put[k].push(cur.text);i++;show();
+    if(i===S.length)t.done('b4.done');else t.say('b4.next');
+  }
+  show();t.say('b4.intro');
+}},
+{id:'shrink',play(t){
+  const STORY='In 1928, a scientist named Alexander Fleming came back from a vacation. His lab was messy, and a dish of germs had been left out. Mold was growing in it. All around the mold, the germs were gone. Fleming found that the mold made something that kills germs. He called it penicillin. Years later, other scientists turned it into a medicine, and it has saved millions of lives.';
+  const Q=['What happened?','How?','Why does it matter?'];
+  const S=[
+    {a:-1,text:'Fleming had been on vacation.'},
+    {a:1,text:'Mold in a forgotten dish had killed the germs around it.'},
+    {a:2,text:'It became a medicine that has saved millions of lives.'},
+    {a:-1,text:'His lab was messy.'},
+    {a:0,text:'In 1928, Alexander Fleming discovered penicillin.'}];
+  const got=[null,null,null];let i=0;
+  function show(){
+    t.draw(h('div.two',{},h('p.story',{},STORY),h('div.slots',{},Q.map((q,k)=>h('div.slot'+(got[k]?'.full':k===i?'.next':''),{},h('b',{},q),h('span',{},got[k]||''))))));
+    if(i===3)return;
+    const left=S.filter(s=>!got.includes(s.text));
+    const btns=t.controls(left.map(s=>({label:s.text,tap:()=>tap(s)})),true);
+    t.expect(()=>btns[left.findIndex(s=>s.a===i)]);
+  }
+  function tap(s){
+    if(s.a!==i)return t.say(s.a<0?'b5.tiny':'b5.other');
+    got[i]=s.text;i++;show();
+    if(i===3)t.done('b5.done');else t.say(i===1?'b5.how':'b5.why');
+  }
+  show();t.say('b5.intro');
+}},
+];
+Goji.start({.../*LESSON*/{},cues:CUES,beats:BEATS,door:{
+  title:'Try your umbrella on a real page',
+  text:'Open the encyclopedia and pick anything you are curious about. Read the first part. Then say one sentence that covers all of it and lets no strangers in.'}});
+</script>
+</body>
+</html>

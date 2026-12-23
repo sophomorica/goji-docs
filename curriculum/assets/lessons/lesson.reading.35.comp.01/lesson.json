@@ -1,0 +1,32 @@
+{
+  "format": 2,
+  "id": "lesson.reading.35.comp.01",
+  "title": "Main idea: the umbrella over the details",
+  "subject": "reading",
+  "band": "35",
+  "grade_hint": "5",
+  "skill": "5.RI.1",
+  "va_sol": ["5.RI.1"],
+  "objectives": ["obj.reading.35.comp.01"],
+  "comes_after": ["4.RI.1"],
+  "duration_min": 10,
+  "stages": ["teach"],
+  "completion": "goji-module-finished",
+  "module_id": "lesson.reading.35.comp.01",
+  "teach": {
+    "parent_card": "Cut a short paragraph into sentence strips. Ask which strip could cover all the others. Then try a cover that is too small and one that is too wide."
+  },
+  "practice": [
+    { "app": "research", "note": "Read the first part of one article. Say or write one sentence that covers all of it." },
+    { "app": "reader", "book": "jungle-book", "note": "After a chapter, write one umbrella sentence and three details that stand under it." }
+  ],
+  "check": { "kind": "new_passage", "file": "check.json", "n_items": 5, "pass": 4 },
+  "parent_questions": [
+    "Did they say the main idea in one sentence of their own?",
+    "Did they give two details from the page that hold it up?",
+    "Did they leave out small things that don't matter?"
+  ],
+  "reduced_motion": true,
+  "version": 1,
+  "entry": "index.html"
+}

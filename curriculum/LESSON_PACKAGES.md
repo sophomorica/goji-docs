@@ -1,6 +1,6 @@
 # Interactive lesson packages — format, player, task type (proposal)
 
-Status: **player shipped 2026-08-24** (hub app `lessons` + `/api/lessons`) · First live set: six K–2 phonics packages. Science K–4 packages play from the same player when present. Resolves `ANIMATIONS.md` §4.  
+Status: **no player on goji-computer main** (checked 2026-12-22; an earlier note here said one shipped 2026-08-24). Two formats: format 1 below (six K–2 phonics and 39 science packages), and **format 2, teach-only lessons, in §9**, which new lessons use. Resolves `ANIMATIONS.md` §4.  
 Scope: **K–4 first** (animation-heavy, tap/drag interactive), format designed to serve K–12.  
 Exemplar: [`subjects/science/lessons/lesson.science.k2.living.01.md`](./subjects/science/lessons/lesson.science.k2.living.01.md) + package `assets/lessons/lesson.science.k2.living.01/`.
 
@@ -135,3 +135,49 @@ Each lesson authored = objective row + lesson plan + quiz blueprint + package + 
 - `goji_cloud`: `SYNC_API.md` §5 text; `catalog_lessons` table + RLS; plans-pull passes `lesson_id` verbatim.
 - `goji_learner_app`: wizard slot `lesson`; picker from `catalog_lessons`; standing heat map consumes `lesson.completed`.
 - `curriculum`: `assets/lessons/` folder (small HTML is fine in git — these are not the large binaries `ANIMATIONS.md` §5 warns about); `TOOLS.md` §6A row → "in progress"; `ANIMATIONS.md` §4 → "decided: HTML packages".
+
+## 9. Format 2: teach-only lessons (2026-12-22)
+
+Agreed with Nephi on 2026-12-22 for the grade 5 and 6 pilot: this package folder, with Astra's single offline `index.html` inside. The lesson teaches and stops. The check happens later, alone, with something new, so it is not in the lesson.
+
+```
+assets/lessons/<lesson.id>/
+  lesson.json        # manifest, "format": 2
+  index.html         # the whole lesson in one file, no media/ folder
+  lesson.src.html    # only for lessons on the shared shell; build.py makes index.html from it
+  check.json         # only when the check needs written content
+```
+
+**What `lesson.json` adds to §3**
+
+| Field | Meaning |
+|---|---|
+| `skill` | The one Virginia code this lesson moves |
+| `comes_after` | Skills the child should have first |
+| `completion`, `module_id` | The message that ends the lesson, and the id inside it |
+| `teach.parent_card` | The same idea without a screen |
+| `practice` | Which apps, set to this skill |
+| `check` | `kind`, `n_items`, `pass`, and a `file` or a `source` |
+| `parent_questions` | Three yes or not yet questions. Every reading and writing lesson has them |
+
+**The four kinds of check** (numbers as in goji-computer `learning_rules.py`, PR #240): `new_problems` 8 of 10, `new_passage` 4 of 5, `bank` 8 of 10, `parent` 3 of 3. A written check holds enough for three proof days with nothing repeated.
+
+In `check.json`, `not_yet` gives the reason behind each other choice, for the parent and the next lesson. The child only sees yes or not yet. The Goji shows choices in the order they are stored, so the validator refuses a check where place or length gives the answer away.
+
+**Messages.** The lesson posts `goji-module-beat` at each step and `goji-module-finished` once. Lessons on the shared shell also post `lesson.ready`, and obey `player.config` `{reduced_motion}`. There is no score and no `lesson.check`. A player should treat `goji-module-finished` as the teach step being done, never as proof of the skill.
+
+**Making one**
+
+```bash
+cd curriculum
+python3 tools/lesson_shell/build.py <lesson.id>
+python3 tools/lesson_assets/validate_package.py <lesson.id>    # needs Python Playwright
+```
+
+The validator plays the lesson at three sizes, taps at random to look for traps, and runs it in a sandboxed frame with no network.
+
+**How they teach**
+- The child acts first and the thing on the screen answers. The rule is said after they have seen it happen.
+- Every likely mix-up has its own line that says what to look at. The words are yes and not yet, never "wrong".
+- 3D only where the idea is 3D. The three English lessons are flat, and carry no three.js.
+- The last screen sends the child to a book, the encyclopedia or Writing. Lessons open the door, and books do the rest.

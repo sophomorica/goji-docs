@@ -1,0 +1,693 @@
+{
+  "skill": "5.LU.1",
+  "kind": "bank",
+  "draw": "Ten items this child has not had before: three meaning, three hook, two squeeze, two turn.",
+  "mix": {
+    "meaning": 3,
+    "hook": 3,
+    "squeeze": 2,
+    "turn": 2
+  },
+  "items": [
+    {
+      "id": "lu1-01",
+      "part": "meaning",
+      "prompt": "Which word fits best? The ice was thin, ___ nobody skated on the pond.",
+      "choices": [
+        "but",
+        "so",
+        "because",
+        "or"
+      ],
+      "answer": "so",
+      "not_yet": {
+        "but": "fits a different meaning",
+        "because": "fits a different meaning",
+        "or": "fits a different meaning"
+      }
+    },
+    {
+      "id": "lu1-02",
+      "part": "meaning",
+      "prompt": "Which word fits best? The soup was too hot, ___ Omar ate it right away.",
+      "choices": [
+        "so",
+        "because",
+        "or",
+        "but"
+      ],
+      "answer": "but",
+      "not_yet": {
+        "so": "fits a different meaning",
+        "because": "fits a different meaning",
+        "or": "fits a different meaning"
+      }
+    },
+    {
+      "id": "lu1-03",
+      "part": "meaning",
+      "prompt": "Which word fits best? Nora missed the bus ___ her alarm did not ring.",
+      "choices": [
+        "because",
+        "so",
+        "but",
+        "or"
+      ],
+      "answer": "because",
+      "not_yet": {
+        "so": "fits a different meaning",
+        "but": "fits a different meaning",
+        "or": "fits a different meaning"
+      }
+    },
+    {
+      "id": "lu1-04",
+      "part": "meaning",
+      "prompt": "Which word fits best? We can walk to the park, ___ we can ride our bikes.",
+      "choices": [
+        "so",
+        "but",
+        "or",
+        "because"
+      ],
+      "answer": "or",
+      "not_yet": {
+        "so": "fits a different meaning",
+        "but": "fits a different meaning",
+        "because": "fits a different meaning"
+      }
+    },
+    {
+      "id": "lu1-05",
+      "part": "meaning",
+      "prompt": "Which word fits best? The puppy was tiny, ___ it scared away a bear.",
+      "choices": [
+        "so",
+        "but",
+        "or",
+        "because"
+      ],
+      "answer": "but",
+      "not_yet": {
+        "so": "fits a different meaning",
+        "or": "fits a different meaning",
+        "because": "fits a different meaning"
+      }
+    },
+    {
+      "id": "lu1-06",
+      "part": "meaning",
+      "prompt": "Which word fits best? The bread did not rise ___ we forgot the yeast.",
+      "choices": [
+        "but",
+        "so",
+        "or",
+        "because"
+      ],
+      "answer": "because",
+      "not_yet": {
+        "but": "fits a different meaning",
+        "so": "fits a different meaning",
+        "or": "fits a different meaning"
+      }
+    },
+    {
+      "id": "lu1-07",
+      "part": "meaning",
+      "prompt": "Which word fits best? The trail was muddy, ___ we wore our boots.",
+      "choices": [
+        "so",
+        "because",
+        "or",
+        "but"
+      ],
+      "answer": "so",
+      "not_yet": {
+        "because": "fits a different meaning",
+        "or": "fits a different meaning",
+        "but": "fits a different meaning"
+      }
+    },
+    {
+      "id": "lu1-08",
+      "part": "meaning",
+      "prompt": "Which word fits best? Do you want to paint, ___ would you like to build something?",
+      "choices": [
+        "because",
+        "so",
+        "or",
+        "but"
+      ],
+      "answer": "or",
+      "not_yet": {
+        "because": "fits a different meaning",
+        "so": "fits a different meaning",
+        "but": "fits a different meaning"
+      }
+    },
+    {
+      "id": "lu1-09",
+      "part": "meaning",
+      "prompt": "Which word fits best? The stars were bright ___ there were no city lights.",
+      "choices": [
+        "so",
+        "because",
+        "or",
+        "but"
+      ],
+      "answer": "because",
+      "not_yet": {
+        "so": "fits a different meaning",
+        "or": "fits a different meaning",
+        "but": "fits a different meaning"
+      }
+    },
+    {
+      "id": "lu1-10",
+      "part": "meaning",
+      "prompt": "Which word fits best? It snowed all night, ___ the school stayed open.",
+      "choices": [
+        "or",
+        "because",
+        "so",
+        "but"
+      ],
+      "answer": "but",
+      "not_yet": {
+        "or": "fits a different meaning",
+        "because": "fits a different meaning",
+        "so": "fits a different meaning"
+      }
+    },
+    {
+      "id": "lu1-11",
+      "part": "meaning",
+      "prompt": "Which word fits best? The tire was flat, ___ Dad had to fix it before we left.",
+      "choices": [
+        "so",
+        "or",
+        "but",
+        "because"
+      ],
+      "answer": "so",
+      "not_yet": {
+        "or": "fits a different meaning",
+        "but": "fits a different meaning",
+        "because": "fits a different meaning"
+      }
+    },
+    {
+      "id": "lu1-12",
+      "part": "meaning",
+      "prompt": "Which word fits best? Lena practiced every day, ___ she still felt nervous.",
+      "choices": [
+        "because",
+        "or",
+        "but",
+        "so"
+      ],
+      "answer": "but",
+      "not_yet": {
+        "because": "fits a different meaning",
+        "or": "fits a different meaning",
+        "so": "fits a different meaning"
+      }
+    },
+    {
+      "id": "lu1-13",
+      "part": "hook",
+      "prompt": "Which one is joined the right way?",
+      "choices": [
+        "The kite rose, the children cheered.",
+        "The kite rose, and the children cheered.",
+        "The kite rose the children cheered.",
+        "The kite rose and, the children cheered."
+      ],
+      "answer": "The kite rose, and the children cheered.",
+      "not_yet": {
+        "The kite rose, the children cheered.": "comma with no joining word",
+        "The kite rose the children cheered.": "no hook at all",
+        "The kite rose and, the children cheered.": "comma after the joining word"
+      }
+    },
+    {
+      "id": "lu1-14",
+      "part": "hook",
+      "prompt": "Which one is joined the right way?",
+      "choices": [
+        "The path was steep, we kept climbing.",
+        "The path was steep we kept climbing.",
+        "The path was steep but, we kept climbing.",
+        "The path was steep, but we kept climbing."
+      ],
+      "answer": "The path was steep, but we kept climbing.",
+      "not_yet": {
+        "The path was steep, we kept climbing.": "comma with no joining word",
+        "The path was steep we kept climbing.": "no hook at all",
+        "The path was steep but, we kept climbing.": "comma after the joining word"
+      }
+    },
+    {
+      "id": "lu1-15",
+      "part": "hook",
+      "prompt": "Which one is joined the right way?",
+      "choices": [
+        "The power went out, so we lit candles.",
+        "The power went out, we lit candles.",
+        "The power went out we lit candles.",
+        "The power went out so, we lit candles."
+      ],
+      "answer": "The power went out, so we lit candles.",
+      "not_yet": {
+        "The power went out, we lit candles.": "comma with no joining word",
+        "The power went out we lit candles.": "no hook at all",
+        "The power went out so, we lit candles.": "comma after the joining word"
+      }
+    },
+    {
+      "id": "lu1-16",
+      "part": "hook",
+      "prompt": "Which one is joined the right way?",
+      "choices": [
+        "The owl called, another owl answered.",
+        "The owl called another owl answered.",
+        "The owl called, and another owl answered.",
+        "The owl called and, another owl answered."
+      ],
+      "answer": "The owl called, and another owl answered.",
+      "not_yet": {
+        "The owl called, another owl answered.": "comma with no joining word",
+        "The owl called another owl answered.": "no hook at all",
+        "The owl called and, another owl answered.": "comma after the joining word"
+      }
+    },
+    {
+      "id": "lu1-17",
+      "part": "hook",
+      "prompt": "Which one is joined the right way?",
+      "choices": [
+        "The cake looked odd, it tasted great.",
+        "The cake looked odd, but it tasted great.",
+        "The cake looked odd it tasted great.",
+        "The cake looked odd but, it tasted great."
+      ],
+      "answer": "The cake looked odd, but it tasted great.",
+      "not_yet": {
+        "The cake looked odd, it tasted great.": "comma with no joining word",
+        "The cake looked odd it tasted great.": "no hook at all",
+        "The cake looked odd but, it tasted great.": "comma after the joining word"
+      }
+    },
+    {
+      "id": "lu1-18",
+      "part": "hook",
+      "prompt": "Which one is joined the right way?",
+      "choices": [
+        "The baby was asleep, we whispered.",
+        "The baby was asleep we whispered.",
+        "The baby was asleep so, we whispered.",
+        "The baby was asleep, so we whispered."
+      ],
+      "answer": "The baby was asleep, so we whispered.",
+      "not_yet": {
+        "The baby was asleep, we whispered.": "comma with no joining word",
+        "The baby was asleep we whispered.": "no hook at all",
+        "The baby was asleep so, we whispered.": "comma after the joining word"
+      }
+    },
+    {
+      "id": "lu1-19",
+      "part": "hook",
+      "prompt": "Which one is joined the right way?",
+      "choices": [
+        "The door was locked, but the window was open.",
+        "The door was locked, the window was open.",
+        "The door was locked the window was open.",
+        "The door was locked but, the window was open."
+      ],
+      "answer": "The door was locked, but the window was open.",
+      "not_yet": {
+        "The door was locked, the window was open.": "comma with no joining word",
+        "The door was locked the window was open.": "no hook at all",
+        "The door was locked but, the window was open.": "comma after the joining word"
+      }
+    },
+    {
+      "id": "lu1-20",
+      "part": "hook",
+      "prompt": "Which one is joined the right way?",
+      "choices": [
+        "The river froze, the boats had to wait.",
+        "The river froze the boats had to wait.",
+        "The river froze, so the boats had to wait.",
+        "The river froze so, the boats had to wait."
+      ],
+      "answer": "The river froze, so the boats had to wait.",
+      "not_yet": {
+        "The river froze, the boats had to wait.": "comma with no joining word",
+        "The river froze the boats had to wait.": "no hook at all",
+        "The river froze so, the boats had to wait.": "comma after the joining word"
+      }
+    },
+    {
+      "id": "lu1-21",
+      "part": "hook",
+      "prompt": "Which one is joined the right way?",
+      "choices": [
+        "My brother sings, my sister plays the drums.",
+        "My brother sings, and my sister plays the drums.",
+        "My brother sings my sister plays the drums.",
+        "My brother sings and, my sister plays the drums."
+      ],
+      "answer": "My brother sings, and my sister plays the drums.",
+      "not_yet": {
+        "My brother sings, my sister plays the drums.": "comma with no joining word",
+        "My brother sings my sister plays the drums.": "no hook at all",
+        "My brother sings and, my sister plays the drums.": "comma after the joining word"
+      }
+    },
+    {
+      "id": "lu1-22",
+      "part": "hook",
+      "prompt": "Which one is joined the right way?",
+      "choices": [
+        "The map was old, it was still right.",
+        "The map was old it was still right.",
+        "The map was old but, it was still right.",
+        "The map was old, but it was still right."
+      ],
+      "answer": "The map was old, but it was still right.",
+      "not_yet": {
+        "The map was old, it was still right.": "comma with no joining word",
+        "The map was old it was still right.": "no hook at all",
+        "The map was old but, it was still right.": "comma after the joining word"
+      }
+    },
+    {
+      "id": "lu1-23",
+      "part": "squeeze",
+      "prompt": "Which one sentence keeps everything these say? The cat was old. The cat was gray. The cat slept by the fire.",
+      "choices": [
+        "The old gray cat slept by the fire.",
+        "The cat was old and slept by the fire.",
+        "The gray cat was by the old fire.",
+        "The cat was old, the cat was gray, it slept."
+      ],
+      "answer": "The old gray cat slept by the fire.",
+      "not_yet": {
+        "The cat was old and slept by the fire.": "lost: gray",
+        "The gray cat was by the old fire.": "changed: what was old",
+        "The cat was old, the cat was gray, it slept.": "still says it again, and lost the fire"
+      }
+    },
+    {
+      "id": "lu1-24",
+      "part": "squeeze",
+      "prompt": "Which one sentence keeps everything these say? Maya found a shell. The shell was pink. It was on the beach.",
+      "choices": [
+        "Maya found a shell on the pink beach.",
+        "Maya found a shell, and it was a pink one.",
+        "Maya found a pink shell on the beach.",
+        "Maya was on the beach with a shell."
+      ],
+      "answer": "Maya found a pink shell on the beach.",
+      "not_yet": {
+        "Maya found a shell on the pink beach.": "changed: what was pink",
+        "Maya found a shell, and it was a pink one.": "lost: the beach",
+        "Maya was on the beach with a shell.": "lost: pink and finding it"
+      }
+    },
+    {
+      "id": "lu1-25",
+      "part": "squeeze",
+      "prompt": "Which one sentence keeps everything these say? The storm was loud. The storm was sudden. It woke the baby.",
+      "choices": [
+        "The storm suddenly woke the loud baby.",
+        "The loud, sudden storm woke the baby.",
+        "The loud storm came and woke the baby.",
+        "The storm was sudden, and it was loud."
+      ],
+      "answer": "The loud, sudden storm woke the baby.",
+      "not_yet": {
+        "The storm suddenly woke the loud baby.": "changed: who was loud",
+        "The loud storm came and woke the baby.": "lost: sudden",
+        "The storm was sudden, and it was loud.": "lost: the baby"
+      }
+    },
+    {
+      "id": "lu1-26",
+      "part": "squeeze",
+      "prompt": "Which one sentence keeps everything these say? Ben has a bike. The bike is blue. The bike is fast.",
+      "choices": [
+        "Ben is fast on his bike.",
+        "Ben has a very blue bike.",
+        "Ben has a bike, and it is fast.",
+        "Ben has a fast blue bike."
+      ],
+      "answer": "Ben has a fast blue bike.",
+      "not_yet": {
+        "Ben is fast on his bike.": "changed: who is fast",
+        "Ben has a very blue bike.": "lost: fast",
+        "Ben has a bike, and it is fast.": "lost: blue"
+      }
+    },
+    {
+      "id": "lu1-27",
+      "part": "squeeze",
+      "prompt": "Which one sentence keeps everything these say? The bridge was narrow. It was made of rope. It swung in the wind.",
+      "choices": [
+        "The narrow rope bridge swung in the wind.",
+        "The bridge swung on a rope in the wind.",
+        "The narrow bridge was made out of rope.",
+        "The rope swung in the narrow wind."
+      ],
+      "answer": "The narrow rope bridge swung in the wind.",
+      "not_yet": {
+        "The bridge swung on a rope in the wind.": "changed: the rope, and lost narrow",
+        "The narrow bridge was made out of rope.": "lost: swinging in the wind",
+        "The rope swung in the narrow wind.": "changed: what was narrow"
+      }
+    },
+    {
+      "id": "lu1-28",
+      "part": "squeeze",
+      "prompt": "Which one sentence keeps everything these say? Grandpa told a story. It was funny. It was about a goat.",
+      "choices": [
+        "Grandpa told a story about a funny goat.",
+        "Grandpa told a story, and it was funny.",
+        "Grandpa told a funny story about a goat.",
+        "Funny Grandpa told a story about a goat."
+      ],
+      "answer": "Grandpa told a funny story about a goat.",
+      "not_yet": {
+        "Grandpa told a story about a funny goat.": "changed: what was funny",
+        "Grandpa told a story, and it was funny.": "lost: the goat",
+        "Funny Grandpa told a story about a goat.": "changed: who was funny"
+      }
+    },
+    {
+      "id": "lu1-29",
+      "part": "squeeze",
+      "prompt": "Which one sentence keeps everything these say? The lake was cold. The lake was clear. We swam in it.",
+      "choices": [
+        "We were cold and swam in the lake.",
+        "We swam in the cold, clear lake.",
+        "The lake was cold, but we swam.",
+        "We swam in the clear cold."
+      ],
+      "answer": "We swam in the cold, clear lake.",
+      "not_yet": {
+        "We were cold and swam in the lake.": "changed: who was cold",
+        "The lake was cold, but we swam.": "lost: clear",
+        "We swam in the clear cold.": "lost: the lake"
+      }
+    },
+    {
+      "id": "lu1-30",
+      "part": "squeeze",
+      "prompt": "Which one sentence keeps everything these say? The bird built a nest. The nest was small. It was in our mailbox.",
+      "choices": [
+        "The small bird built a nest in our mailbox.",
+        "The bird built a nest, and it was a small one.",
+        "The bird was in our mailbox with a small nest.",
+        "The bird built a small nest in our mailbox."
+      ],
+      "answer": "The bird built a small nest in our mailbox.",
+      "not_yet": {
+        "The small bird built a nest in our mailbox.": "changed: what was small",
+        "The bird built a nest, and it was a small one.": "lost: the mailbox",
+        "The bird was in our mailbox with a small nest.": "lost: building it"
+      }
+    },
+    {
+      "id": "lu1-31",
+      "part": "squeeze",
+      "prompt": "Which one sentence keeps everything these say? Ana wrote a letter. The letter was long. She wrote it to her aunt.",
+      "choices": [
+        "Ana wrote her aunt a long letter.",
+        "Ana's aunt wrote a long letter.",
+        "Ana wrote a letter to her tall aunt.",
+        "Ana wrote a long letter."
+      ],
+      "answer": "Ana wrote her aunt a long letter.",
+      "not_yet": {
+        "Ana's aunt wrote a long letter.": "changed: who wrote it",
+        "Ana wrote a letter to her tall aunt.": "added something new, lost: long",
+        "Ana wrote a long letter.": "lost: her aunt"
+      }
+    },
+    {
+      "id": "lu1-32",
+      "part": "squeeze",
+      "prompt": "Which one sentence keeps everything these say? The wagon was red. The wagon was heavy. The horse pulled it.",
+      "choices": [
+        "The heavy horse pulled the red wagon.",
+        "The red wagon was heavy for a wagon.",
+        "The horse pulled the heavy red wagon.",
+        "The horse pulled a wagon that was red."
+      ],
+      "answer": "The horse pulled the heavy red wagon.",
+      "not_yet": {
+        "The heavy horse pulled the red wagon.": "changed: what was heavy",
+        "The red wagon was heavy for a wagon.": "lost: the horse",
+        "The horse pulled a wagon that was red.": "lost: heavy"
+      }
+    },
+    {
+      "id": "lu1-33",
+      "part": "turn",
+      "prompt": "Which one means the same thing? The dog barked, so the cat ran.",
+      "choices": [
+        "The dog barked because the cat ran.",
+        "The cat ran because the dog barked.",
+        "The cat ran, so the dog barked.",
+        "The dog barked, but the cat ran."
+      ],
+      "answer": "The cat ran because the dog barked.",
+      "not_yet": {
+        "The dog barked because the cat ran.": "turned the cause around",
+        "The cat ran, so the dog barked.": "turned the cause around",
+        "The dog barked, but the cat ran.": "changed the meaning to a surprise"
+      }
+    },
+    {
+      "id": "lu1-34",
+      "part": "turn",
+      "prompt": "Which one means the same thing? We stayed home because it rained.",
+      "choices": [
+        "We stayed home, so it rained.",
+        "It rained because we stayed home.",
+        "It rained, but we stayed home.",
+        "It rained, so we stayed home."
+      ],
+      "answer": "It rained, so we stayed home.",
+      "not_yet": {
+        "We stayed home, so it rained.": "turned the cause around",
+        "It rained because we stayed home.": "turned the cause around",
+        "It rained, but we stayed home.": "changed the meaning to a surprise"
+      }
+    },
+    {
+      "id": "lu1-35",
+      "part": "turn",
+      "prompt": "Which one means the same thing? The plant died because no one watered it.",
+      "choices": [
+        "No one watered the plant, so it died.",
+        "The plant died, so no one watered it.",
+        "No one watered it because the plant died.",
+        "The plant died, or no one watered it."
+      ],
+      "answer": "No one watered the plant, so it died.",
+      "not_yet": {
+        "The plant died, so no one watered it.": "turned the cause around",
+        "No one watered it because the plant died.": "turned the cause around",
+        "The plant died, or no one watered it.": "changed the meaning to a choice"
+      }
+    },
+    {
+      "id": "lu1-36",
+      "part": "turn",
+      "prompt": "Which one means the same thing? Sam was late, so he ran.",
+      "choices": [
+        "Sam was late because he ran.",
+        "Sam ran, so he was late.",
+        "Sam ran because he was late.",
+        "Sam ran, but he was late."
+      ],
+      "answer": "Sam ran because he was late.",
+      "not_yet": {
+        "Sam was late because he ran.": "turned the cause around",
+        "Sam ran, so he was late.": "turned the cause around",
+        "Sam ran, but he was late.": "changed the meaning to a surprise"
+      }
+    },
+    {
+      "id": "lu1-37",
+      "part": "turn",
+      "prompt": "Which one means the same thing? The crowd clapped because the song was good.",
+      "choices": [
+        "The song was good because the crowd clapped.",
+        "The song was good, so the crowd clapped.",
+        "The crowd clapped, so the song was good.",
+        "The song was good, but the crowd clapped."
+      ],
+      "answer": "The song was good, so the crowd clapped.",
+      "not_yet": {
+        "The song was good because the crowd clapped.": "turned the cause around",
+        "The crowd clapped, so the song was good.": "turned the cause around",
+        "The song was good, but the crowd clapped.": "changed the meaning to a surprise"
+      }
+    },
+    {
+      "id": "lu1-38",
+      "part": "turn",
+      "prompt": "Which one means the same thing? The road was icy, so Mom drove slowly.",
+      "choices": [
+        "The road was icy because Mom drove slowly.",
+        "Mom drove slowly, so the road was icy.",
+        "The road was icy, but Mom drove slowly.",
+        "Mom drove slowly because the road was icy."
+      ],
+      "answer": "Mom drove slowly because the road was icy.",
+      "not_yet": {
+        "The road was icy because Mom drove slowly.": "turned the cause around",
+        "Mom drove slowly, so the road was icy.": "turned the cause around",
+        "The road was icy, but Mom drove slowly.": "changed the meaning to a surprise"
+      }
+    },
+    {
+      "id": "lu1-39",
+      "part": "turn",
+      "prompt": "Which one means the same thing? I shared my lunch because Leo forgot his.",
+      "choices": [
+        "Leo forgot his lunch, so I shared mine.",
+        "I shared my lunch, so Leo forgot his.",
+        "Leo forgot his lunch because I shared mine.",
+        "Leo forgot his lunch, or I shared mine."
+      ],
+      "answer": "Leo forgot his lunch, so I shared mine.",
+      "not_yet": {
+        "I shared my lunch, so Leo forgot his.": "turned the cause around",
+        "Leo forgot his lunch because I shared mine.": "turned the cause around",
+        "Leo forgot his lunch, or I shared mine.": "changed the meaning to a choice"
+      }
+    },
+    {
+      "id": "lu1-40",
+      "part": "turn",
+      "prompt": "Which one means the same thing? The balloon popped, so the baby cried.",
+      "choices": [
+        "The balloon popped because the baby cried.",
+        "The baby cried, so the balloon popped.",
+        "The baby cried because the balloon popped.",
+        "The balloon popped, but the baby cried."
+      ],
+      "answer": "The baby cried because the balloon popped.",
+      "not_yet": {
+        "The balloon popped because the baby cried.": "turned the cause around",
+        "The baby cried, so the balloon popped.": "turned the cause around",
+        "The balloon popped, but the baby cried.": "changed the meaning to a surprise"
+      }
+    }
+  ]
+}
