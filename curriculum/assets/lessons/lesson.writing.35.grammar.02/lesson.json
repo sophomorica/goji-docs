@@ -9,7 +9,7 @@
   "va_sol": ["5.LU.1", "5.LU.2"],
   "objectives": ["obj.writing.35.grammar.02"],
   "comes_after": ["4.LU.1"],
-  "duration_min": 10,
+  "duration_min": 12,
   "stages": ["teach"],
   "completion": "goji-module-finished",
   "module_id": "lesson.writing.35.grammar.02",

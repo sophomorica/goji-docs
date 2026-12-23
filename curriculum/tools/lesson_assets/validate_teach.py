@@ -10,6 +10,7 @@ BUILD = os.path.join(CURR, "tools", "lesson_shell", "build.py")
 CHECK_PASS = {"new_problems": (10, 8), "new_passage": (5, 4), "bank": (10, 8), "parent": (3, 3)}
 PROOF_DAYS = 3
 NEVER_SAY = re.compile(r"\b(wrong|incorrect|failed|failure|try again|oops)\b", re.I)
+THREE_JS = re.compile(r"<script>/\* three[\s\S]*?</script>")
 SIZES = ((1280, 720), (1024, 768), (375, 667))
 
 
@@ -49,6 +50,10 @@ def items_ok(items, where):
     return msgs
 
 
+def repeated(what, *lists):
+    return [f"{what} repeated: {x[:50]}" for xs in lists for x in sorted(set(xs)) if xs.count(x) > 1]
+
+
 def check_file(L, d):
     k, C, msgs = L["check"]["kind"], json.loads(read(d, L["check"]["file"])), []
     if (C.get("skill"), C.get("kind")) != (L["skill"], k):
@@ -62,7 +67,13 @@ def check_file(L, d):
         for p in P:
             if len(p["items"]) != L["check"]["n_items"]:
                 msgs.append(f"passage {p['id']}: needs {L['check']['n_items']} questions")
-        msgs += items_ok([q for p in P for q in p["items"]], "passages")
+            text = " ".join(p["text"])
+            for c in (c for q in p["items"] for c in q["choices"] if c.startswith("“")):
+                if c.strip("“”") not in text:
+                    msgs.append(f"passage {p['id']}: {c} is not word for word in the passage")
+            # a child sees one passage at a time, so each must stand on its own
+            msgs += items_ok(p["items"], f"passage {p['id']}")
+        msgs += repeated("passage", [" ".join(p["text"]) for p in P], [p["id"] for p in P])
     elif k == "bank":
         n = L["check"]["n_items"]
         if sum(C["mix"].values()) != n:
@@ -71,12 +82,12 @@ def check_file(L, d):
             have = sum(q["part"] == part for q in C["items"])
             if have < take * PROOF_DAYS:
                 msgs.append(f"bank part {part}: {have} items, {take * PROOF_DAYS} needed for {PROOF_DAYS} proof days")
-        ids = [q["id"] for q in C["items"]]
-        if len(set(ids)) != len(ids) or len({q["prompt"] + q["answer"] for q in C["items"]}) != len(ids):
-            msgs.append("bank has a repeated item")
+        msgs += repeated("bank item", [q["prompt"] + q["answer"] for q in C["items"]], [q["id"] for q in C["items"]])
         msgs += items_ok(C["items"], "bank")
-    elif k == "parent" and len(C["prompts"]) < PROOF_DAYS:
-        msgs.append("too few prompts for the proof days")
+    elif k == "parent":
+        if len(C["prompts"]) < PROOF_DAYS:
+            msgs.append("too few prompts for the proof days")
+        msgs += repeated("prompt", [p["text"] for p in C["prompts"]], [p["id"] for p in C["prompts"]])
     return msgs
 
 
@@ -114,13 +125,14 @@ def structural(lid):
     if os.path.isfile(os.path.join(d, "lesson.src.html")):
         if subprocess.run([sys.executable, BUILD, "--check", lid], stdout=subprocess.DEVNULL).returncode:
             msgs.append("index.html is out of date: run tools/lesson_shell/build.py")
-        if NEVER_SAY.search(read(d, "lesson.src.html")):
-            msgs.append(f"the lesson says {NEVER_SAY.search(read(d, 'lesson.src.html')).group(0)!r}")
+    # the library is not ours to read; everything around it is
+    own = THREE_JS.sub("", html)
+    if NEVER_SAY.search(own):
+        msgs.append(f"the lesson says {NEVER_SAY.search(own).group(0)!r}")
     kb = len(html.encode()) // 1024
-    if kb > (1500 if "THREE" in html else 300):
+    if kb > (1500 if own != html else 300):
         msgs.append(f"index.html is {kb} KB")
-    if re.search(r"""(src|href)\s*=\s*["']https?:|@font-face|\bfetch\s*\(|XMLHttpRequest|localStorage|sessionStorage""",
-                 html if "THREE" not in html else ""):
+    if re.search(r"""(src|href)\s*=\s*["']https?:|@font-face|\bfetch\s*\(|XMLHttpRequest|localStorage|sessionStorage""", own):
         msgs.append("index.html loads or stores something")
     return msgs
 
@@ -167,7 +179,7 @@ def play(lid):
             if shell and size[0] == 1280 and r["tall"]:
                 msgs.append(f"{at}: does not fit 1280x720 without scrolling")
 
-        def to_end(pg, size, wait=0):
+        def to_end(pg, size, wait=0, clicks=1):
             """Follow the tap that moves the lesson on. Returns the number of taps."""
             for n in range(120):
                 s = pg.evaluate(STATE)
@@ -183,15 +195,15 @@ def play(lid):
                 if not want:
                     msgs.append(f"{size[0]}px {s['beat']}: stuck, no tap moves on")
                     return n
-                tap(pg, want)
+                tap(pg, want, clicks)
                 pg.wait_for_timeout(wait)
             msgs.append(f"{size[0]}px: not finished after 120 taps")
 
-        def tap(pg, a):
+        def tap(pg, a, clicks=1):
             # scroll first: on a phone the button can be below the fold
             pg.evaluate("y=>scrollBy(0,y-innerHeight/2)", a["y"])
             now = next((x for x in pg.evaluate(STATE)["acts"] if x["label"] == a["label"] and x["expected"] == a["expected"]), a)
-            pg.mouse.click(now["x"], now["y"])
+            pg.mouse.click(now["x"], now["y"], click_count=clicks)
 
         cues, wait = set(), 0 if shell else 150
         for size in SIZES:
@@ -204,6 +216,10 @@ def play(lid):
                 msgs.append(f"{size[0]}px: finished message sent {len(ends)} times, or with another id")
             if shell:
                 cues |= set(pg.evaluate("__goji.cuesUsed()"))
+            pg.close()
+        if shell:  # a child who double-clicks everything still gets there
+            pg = open_page(SIZES[0])
+            to_end(pg, SIZES[0], 0, 2)
             pg.close()
         # A child taps anything. No order of taps may break the lesson, trap the child or skip a beat.
         for seed in range(12 if shell else 1):

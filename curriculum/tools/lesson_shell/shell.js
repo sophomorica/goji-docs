@@ -111,6 +111,8 @@ function start(L){
     post({type:'goji-module-finished',id:L.id,beats:L.beats.length});
   }
 
+  // A double-click is one tap. Without this it undoes itself on anything that toggles.
+  document.addEventListener('click',e=>{if(e.detail>1){e.stopPropagation();e.preventDefault();}},true);
   window.addEventListener('message',e=>{
     if(e.source===window.parent&&e.data&&e.data.type==='player.config')document.documentElement.classList.toggle('still',!!e.data.reduced_motion);
   });

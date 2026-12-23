@@ -9,7 +9,7 @@
   "va_sol": ["5.W.2"],
   "objectives": ["obj.writing.35.compose.01"],
   "comes_after": ["4.W.2", "5.LU.1"],
-  "duration_min": 10,
+  "duration_min": 12,
   "stages": ["teach"],
   "completion": "goji-module-finished",
   "module_id": "lesson.writing.35.compose.01",
@@ -22,7 +22,7 @@
   "check": { "kind": "parent", "file": "check.json", "n_items": 3, "pass": 3 },
   "parent_questions": [
     "Does the first sentence tell you the one big idea?",
-    "Does every other sentence help that idea, in an order that makes sense?",
+    "Does every other sentence help that idea, in an order that makes sense, with linking words where they are needed?",
     "Does the ending finish the idea without repeating the first sentence?"
   ],
   "reduced_motion": true,

@@ -21,7 +21,7 @@ After this lesson, the child can state what a Jungle Book story is mostly about 
 | Step | Pattern | Minutes | Activity | Goji tool | Media |
 |------|---------|---------|----------|-----------|-------|
 | 1 | Hook | 2 | "What was your week mostly about? Not everything that happened — the ONE sentence" | (off-device) | — |
-| 2 | **Teach** | 10 | Open umbrellas over sentences in the rain: too small leaves some wet, too wide lets strangers in. Find one hiding mid-paragraph, build one, sort reasons from an opinion, shrink a story | interactive lesson [`index.html`](../../../assets/lessons/lesson.reading.35.comp.01/index.html) (no player on the Goji yet) | — |
+| 2 | **Teach** | 12 | Open umbrellas over sentences in the rain: too small leaves some wet, too wide lets strangers in. Find one hiding mid-paragraph, build one, sort reasons from an opinion, find one for each paragraph and one for the page, shrink a story | interactive lesson [`index.html`](../../../assets/lessons/lesson.reading.35.comp.01/index.html) (no player on the Goji yet) | — |
 | 2b | Teach, off the screen | 3 | Watch: main idea is the umbrella; details stand under it; too-big umbrellas cover nothing, too-small ones leave details in the rain | animation (parent device preview for now) | `anim.reading.35.comp.01` |
 | 3 | **Practice** | 15 | Read a chunk of one Mowgli story in the reader; in journal, write one umbrella sentence + three details that stand under it | reader (`jungle-book`), journal | — |
 | 4 | **Comprehension** | 8 | Story quiz (main-idea item offers too-broad and too-narrow traps); research crossover: the story's real animals — wolves' actual pack rules vs the Seeonee pack | parent quiz, research, notebooks | `quiz.reading.35.comp.01` |
@@ -54,5 +54,5 @@ After this lesson, the child can state what a Jungle Book story is mostly about 
 ## 7. Grade 5 pilot (2026-12-22): skill 5.RI.1
 
 - **Check for the pilot:** a new nonfiction passage, 5 questions, 4 to pass ([`check.json`](../../../assets/lessons/lesson.reading.35.comp.01/check.json), four passages). The Jungle Book quiz above stays as practice, because 5.RI.1 is about informational text.
-- **What each step teaches:** 1 to 3, main idea and details (5.RI.1.A). 4, which reasons and evidence support which point, and what is only opinion (C). 5, what happened, how and why (B).
+- **What each step teaches:** 1 to 3, main idea and details (5.RI.1.A). 4, which reasons and evidence support which point, and what is only opinion (C). 5, the main idea of each paragraph and of the whole page (A). 6, what, how and why (B).
 - **Not in the lesson:** quoting accurately (part of C).

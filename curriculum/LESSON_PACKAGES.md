@@ -174,7 +174,7 @@ python3 tools/lesson_shell/build.py <lesson.id>
 python3 tools/lesson_assets/validate_package.py <lesson.id>    # needs Python Playwright
 ```
 
-The validator plays the lesson at three sizes, taps at random to look for traps, and runs it in a sandboxed frame with no network.
+The validator plays the lesson at three sizes, double-clicks through it, taps at random to look for traps, and runs it in a sandboxed frame with no network.
 
 **How they teach**
 - The child acts first and the thing on the screen answers. The rule is said after they have seen it happen.

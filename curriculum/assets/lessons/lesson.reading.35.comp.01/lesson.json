@@ -9,7 +9,7 @@
   "va_sol": ["5.RI.1"],
   "objectives": ["obj.reading.35.comp.01"],
   "comes_after": ["4.RI.1"],
-  "duration_min": 10,
+  "duration_min": 12,
   "stages": ["teach"],
   "completion": "goji-module-finished",
   "module_id": "lesson.reading.35.comp.01",
@@ -18,7 +18,7 @@
   },
   "practice": [
     { "app": "research", "note": "Read the first part of one article. Say or write one sentence that covers all of it." },
-    { "app": "reader", "book": "jungle-book", "note": "After a chapter, write one umbrella sentence and three details that stand under it." }
+    { "app": "reader", "book": "jungle-book", "note": "Extra practice with a story: after a chapter, write one umbrella sentence and three details that stand under it." }
   ],
   "check": { "kind": "new_passage", "file": "check.json", "n_items": 5, "pass": 4 },
   "parent_questions": [

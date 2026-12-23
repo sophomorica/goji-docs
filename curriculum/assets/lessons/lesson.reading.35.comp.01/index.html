@@ -50,7 +50,8 @@ button.on{border-color:var(--seal);background:var(--seal-wash)}
 .still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
 
 .sky{position:relative;height:118px}
-.umb{position:absolute;bottom:0;height:112px;transition:left .5s ease-in-out,width .5s ease-in-out,opacity .3s;padding:0 4px}
+.umb{position:absolute;bottom:0;height:112px;padding:0 4px;transform-origin:50% 100%;animation:open .45s ease-out}
+@keyframes open{from{transform:scale(.15,.6)}}
 .umb svg{position:absolute;inset:0;width:100%;height:100%}
 .umb.none{opacity:0}
 .row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
@@ -81,8 +82,11 @@ button.on{border-color:var(--seal);background:var(--seal-wash)}
 .slot{display:grid;align-content:center;gap:2px;border:2px dashed var(--mute);border-radius:14px;padding:10px 14px;min-height:96px}
 .slot.full{border:2px solid var(--leaf);background:var(--leaf-wash)}
 .slot.next{border-color:var(--seal);background:var(--cream)}
+.pages{display:grid;gap:14px;align-content:center}
+.pages .story{padding:10px 14px;border-radius:14px;border:2px solid transparent}
+.pages .lit{background:var(--cream);border-color:var(--line)}
 .story{font-size:19px;line-height:1.4;margin:0;align-self:center}
-@media(max-width:600px){.row,.row.four,.row.five{grid-template-columns:1fr 1fr}.card{min-height:112px}.sky{height:80px}.umb{height:76px;left:0!important;width:100%!important}.drop,.card.hide{display:none}.points{grid-template-columns:1fr}.point{min-height:80px}.two{grid-template-columns:1fr}.slot{min-height:60px}}
+@media(max-width:600px){.row,.row.four,.row.five{grid-template-columns:1fr 1fr}.card{min-height:112px}.sky{height:80px}.umb{height:76px;left:0!important;width:100%!important}.drop,.card.hide,.umb.small{display:none}.points{grid-template-columns:1fr}.point{min-height:80px}.two{grid-template-columns:1fr}.slot{min-height:60px}}
 </style>
 </head>
 <body>
@@ -200,6 +204,8 @@ function start(L){
     post({type:'goji-module-finished',id:L.id,beats:L.beats.length});
   }
 
+  // A double-click is one tap. Without this it undoes itself on anything that toggles.
+  document.addEventListener('click',e=>{if(e.detail>1){e.stopPropagation();e.preventDefault();}},true);
   window.addEventListener('message',e=>{
     if(e.source===window.parent&&e.data&&e.data.type==='player.config')document.documentElement.classList.toggle('still',!!e.data.reduced_motion);
   });
@@ -245,22 +251,31 @@ const CUES={
   'b3.intro':'Nobody wrote the main idea here. Build it. Pick who it is about and what the paragraph says about them.',
   'b3.test':'Now open it.',
   'b3.fit':'Honeybees is only the topic. What they do makes it a main idea. You wrote that one yourself.',
-  'b3.insects':'That says all insects dance. Moths and ants just walked in. This paragraph is about one insect.',
+  'b3.insects':'That says all insects dance. Moths and ants do not. Which insect is this about?',
   'b3.vague':'True, but it would cover anything about them. Say what these four sentences are telling you.',
   'b3.small':'Following is only the last sentence. The other three got wet.',
   'b4.intro':'A writer wants a school garden and makes two points. Which point does each sentence help prove?',
   'b4.next':'Yes, that helps prove it. Here is the next one.',
+  'b4.out':'Yes. That is only how the writer feels, so it proves nothing. Here is the next one.',
   'b4.learn':'Ask what it proves. Does this one show learning?',
   'b4.money':'Ask what it proves. Does this one show money saved?',
   'b4.opinion':'That is how the writer feels. It does not prove either point.',
   'b4.fact':'This one can be checked, and it helps a point. Which one?',
   'b4.done':'Reasons and facts helped prove a point. The opinion was left in the rain.',
-  'b5.intro':'Now shrink a whole story. Read it, then find the sentence that says what happened.',
-  'b5.how':'Now find how it happened.',
-  'b5.why':'Now find why it matters.',
-  'b5.tiny':'True, but the story still works without it. Leave the tiny things behind.',
-  'b5.other':'That belongs in a summary, but it answers a different question.',
-  'b5.done':'What happened, how, and why it matters. Three sentences, and the whole story is still there.',
+  'b5.intro':'A longer page has more than one umbrella. Which one covers just the first paragraph?',
+  'b5.second':'Good. Now find the umbrella for the second paragraph.',
+  'b5.whole':'Now find one umbrella big enough for both.',
+  'b5.water':'That one is about water. Look at the part that is lit up.',
+  'b5.grab':'That one is about grabbing. Look at the part that is lit up.',
+  'b5.both':'That one is big enough for both paragraphs. Find one that fits just this part.',
+  'b5.none':'Nothing on this page says that. Read it again.',
+  'b5.done':'Each paragraph has its own main idea. Together they make a bigger one.',
+  'b6.intro':'Now shrink a whole story. Read it, then find the sentence that says what Fleming found.',
+  'b6.how':'Now find how he found it.',
+  'b6.why':'Now find why the germs were gone.',
+  'b6.tiny':'True, but the story still works without it. Leave the tiny things behind.',
+  'b6.other':'That belongs in a summary, but it answers a different question.',
+  'b6.done':'What, how and why. Three sentences, and the story is still there.',
   'close':'You finished. Now a real page is waiting for you.',
 };
 
@@ -272,14 +287,14 @@ function scene(cards,cover,opts){
   const inside=i=>open&&i>=cover[0]&&i<cover[1];
   const sky=h('div.sky',{'aria-hidden':'true'});
   if(!opts.calm)cards.forEach((c,i)=>{
-    if(inside(i)||c.guest)return;
+    if(inside(i)||(c.guest&&!opts.guests))return;
     for(let k=0;k<4;k++)sky.append(h('i.drop',{style:`left:${(i+.16+k*.22)/n*100}%;animation-delay:${k*.17}s`}));
   });
-  const umb=h('div.umb'+(open?'':'.none'),{html:CANOPY,style:open?`left:${cover[0]/n*100}%;width:${(cover[1]-cover[0])/n*100}%`:'left:40%;width:20%'});
+  const umb=h('div.umb'+(!open?'.none':cover[1]-cover[0]<4?'.small':''),{html:CANOPY,style:open?`left:${cover[0]/n*100}%;width:${(cover[1]-cover[0])/n*100}%`:'left:40%;width:20%'});
   sky.append(umb);
   const row=h('div.row'+(n===4?'.four':n===5?'.five':''),{},cards.map((c,i)=>{
-    const dry=inside(i),kind=c.guest?(dry?'.guest':'.hide'):open?(dry?'.dry':'.wet'):'';
-    const word=!open?'':c.guest?'stranger':c.top?'umbrella':dry?'dry':'wet';
+    const dry=inside(i),kind=c.guest&&!opts.guests?(dry?'.guest':'.hide'):open?(dry?'.dry':'.wet'):'';
+    const word=!open?'':c.guest&&!opts.guests?'stranger':c.top?'umbrella':dry?'dry':'wet';
     return h((c.tap?'button':'div')+'.card'+kind,c.tap?{onclick:c.tap,key:'c'+i}:{},h('span',{},c.text),h('span.tag',{},word));
   }));
   return [h('div.says',{},opts.says||''),sky,row];
@@ -347,7 +362,7 @@ const BEATS=[
 }},
 {id:'build',play(t){
   const D=[
-    {text:'Moths fly toward light at night.',guest:1},
+    {text:'Many moths come out at night.',guest:1},
     {text:'A bee that finds flowers flies home and dances.'},
     {text:'The angle of her dance shows which way to fly.'},
     {text:'A longer dance means the flowers are farther away.'},
@@ -360,12 +375,12 @@ const BEATS=[
   function judge(){
     if(what===1)return ['small',[4,5],who?BEE:H];
     if(what===0)return ['vague',[0,6],who?BEE:H];
-    return who===0?['insects',[0,6],H]:['fit',[1,5],BEE];
+    return who===0?['insects',[1,5],H]:['fit',[1,5],BEE];
   }
   function show(){
     const says=(who==null?'Who?':WHO[who])+' '+(what==null?'… does what?':WHAT[what])+(who!=null&&what!=null?'.':'');
     const j=opened?judge():null;
-    t.draw(...scene(j?j[2]:BEE,j&&j[1],{says,calm:!j}));
+    t.draw(...scene(j?j[2]:BEE,j&&j[1],{says,calm:!j,guests:j&&j[0]==='insects'}));
     if(won)return;
     const mk=(list,cur,set)=>list.map((x,i)=>({label:x,on:cur===i,tap(){set(i);opened=false;show();if(who!=null&&what!=null)t.say('b3.test');}}));
     const btns=t.controls([...mk(WHO,who,i=>who=i),...mk(WHAT,what,i=>what=i),
@@ -396,17 +411,40 @@ const BEATS=[
     const cur=S[i];
     if(k!==cur.to)return t.say(cur.to===2?'b4.opinion':k===2?'b4.fact':k===0?'b4.learn':'b4.money');
     put[k].push(cur.text);i++;show();
-    if(i===S.length)t.done('b4.done');else t.say('b4.next');
+    if(i===S.length)t.done('b4.done');else t.say(k===2?'b4.out':'b4.next');
   }
   show();t.say('b4.intro');
 }},
+{id:'two',play(t){
+  const TEXT=['An elephant can suck water up its trunk and squirt it into its mouth. On a hot day, it sprays water over its back to cool off.','The tip of the trunk can pick up one small berry. The same trunk can wrap around a branch and pull it down.'];
+  const Q=['First paragraph','Second paragraph','The whole page'];
+  const S=[
+    {a:2,k:'both',text:'An elephant uses its trunk for many jobs.'},
+    {a:1,k:'grab',text:'A trunk can grab things, big and small.'},
+    {a:-1,k:'none',text:'Elephants never forget.'},
+    {a:0,k:'water',text:'A trunk helps an elephant use water.'}];
+  const got=[];
+  function show(){
+    const i=got.length;
+    t.draw(h('div.two',{},h('div.pages',{},TEXT.map((p,k)=>h('p.story'+(i===k||i===2?'.lit':''),{},p))),
+      h('div.slots',{},Q.map((q,k)=>h('div.slot'+(got[k]?'.full':k===i?'.next':''),{},h('b',{},q),h('span',{},got[k]||''))))));
+    if(i===3)return;
+    const b=t.controls(S.map(s=>({label:s.text,tap(){
+      if(s.a!==i)return t.say('b5.'+s.k);
+      got.push(s.text);show();
+      if(got.length===3)t.done('b5.done');else t.say(got.length===1?'b5.second':'b5.whole');
+    }})),true);
+    t.expect(()=>b[S.findIndex(s=>s.a===i)]);
+  }
+  show();t.say('b5.intro');
+}},
 {id:'shrink',play(t){
   const STORY='In 1928, a scientist named Alexander Fleming came back from a vacation. His lab was messy, and a dish of germs had been left out. Mold was growing in it. All around the mold, the germs were gone. Fleming found that the mold made something that kills germs. He called it penicillin. Years later, other scientists turned it into a medicine, and it has saved millions of lives.';
-  const Q=['What happened?','How?','Why does it matter?'];
+  const Q=['What did Fleming find?','How did he find it?','Why were the germs gone?'];
   const S=[
     {a:-1,text:'Fleming had been on vacation.'},
-    {a:1,text:'Mold in a forgotten dish had killed the germs around it.'},
-    {a:2,text:'It became a medicine that has saved millions of lives.'},
+    {a:1,text:'He saw that the germs around some mold had disappeared.'},
+    {a:2,text:'The mold made something that kills germs.'},
     {a:-1,text:'His lab was messy.'},
     {a:0,text:'In 1928, Alexander Fleming discovered penicillin.'}];
   const got=[null,null,null];let i=0;
@@ -418,11 +456,11 @@ const BEATS=[
     t.expect(()=>btns[left.findIndex(s=>s.a===i)]);
   }
   function tap(s){
-    if(s.a!==i)return t.say(s.a<0?'b5.tiny':'b5.other');
+    if(s.a!==i)return t.say(s.a<0?'b6.tiny':'b6.other');
     got[i]=s.text;i++;show();
-    if(i===3)t.done('b5.done');else t.say(i===1?'b5.how':'b5.why');
+    if(i===3)t.done('b6.done');else t.say(i===1?'b6.how':'b6.why');
   }
-  show();t.say('b5.intro');
+  show();t.say('b6.intro');
 }},
 ];
 Goji.start({...{"id": "lesson.reading.35.comp.01", "version": 1, "title": "Main idea: the umbrella over the details"},cues:CUES,beats:BEATS,door:{

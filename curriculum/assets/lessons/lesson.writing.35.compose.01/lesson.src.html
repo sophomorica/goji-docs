@@ -35,9 +35,9 @@ const h=Goji.h;
 const CUES={
   'b1.intro':'Someone cut up a paragraph. Tap two strips to trade their places until every knot is tied.',
   'b1.held':'Now tap the strip you want to trade it with.',
-  'b1.top':'The top strip has to tell us what this is about. This one starts in the middle of the story.',
-  'b1.those':'Look at the words with a line under them. Those logs are which logs? They have to come first.',
-  'b1.them':'Look at the word them. It points back to something. What gets sealed with mud?',
+  'b1.top':'The top strip has to tell us what this is all about. This one is only a part of the story.',
+  'b1.those':'“Those logs” are which logs? The strip about cutting down trees goes above this one.',
+  'b1.them':'The gaps between what? Find the strip that “them” points back to. It goes above this one.',
   'b1.end':'The water cannot be held back until the dam is finished. That strip comes last.',
   'b1.done':'Every sentence leans on the one before it. That is why the order matters.',
   'b2.intro':'Every strip here is true. One of them still does not belong. Lift it out.',
@@ -48,12 +48,16 @@ const CUES={
   'b2.reason':'That one is a reason to build the path. Keep it.',
   'b2.claim':'That one says what the writer wants. Keep it.',
   'b2.done':'Being true is not enough. Every sentence has to help the main one.',
+  'b3a.intro':'This paragraph lost its first sentence. Which one tells the big idea of these three?',
+  'b3a.wide':'That could start any page about penguins. Say what these three sentences are telling us.',
+  'b3a.small':'That is one more small part. Find one that covers all three.',
+  'b3a.done':'It is not too big and not too small. A reader knows just what is coming.',
   'b3.intro':'Linking words tell the reader how the next sentence fits. What should go in the first gap?',
-  'b3.example':'The next sentence is one way the desert is hard. Which words mean here is one?',
+  'b3.example':'The next sentence is one way the desert is hard. Which words mean “here is one”?',
   'b3.result':'Animals stay under the ground, and the hot sand is the reason. Which words say that?',
   'b3.turn':'All day it was quiet, and now everything changes. Which word turns us around?',
   'b3.next':'That fits. Now the next gap.',
-  'b3.done':'For example, as a result, however. Each one is a small sign that tells the reader where to go.',
+  'b3.done':'“For example”, “as a result”, “however”. Each one is a small sign that shows the reader the way.',
   'b4.intro':'Same house, same wind. First, write it for a spooky story. Pick the words that give you a chill.',
   'b4.plain':'That one is true, but it does not make us feel anything. Find a spookier one.',
   'b4.flip':'Now write it for a weather report. The reader needs facts. What did the wind do?',
@@ -138,6 +142,19 @@ const BEATS=[
     t.expect(()=>b);
   }
   show();t.say('b2.intro');
+}},
+{id:'opening',play(t){
+  const S=['He holds it on top of his feet, under a warm fold of skin.','He goes more than two months without eating.','When the wind blows hard, he huddles close to the other fathers.'];
+  const E=[{t:'Penguins are amazing birds.',c:'b3a.wide'},{t:'An emperor penguin father works hard to keep his egg safe.'},{t:'The egg must not touch the ice.',c:'b3a.small'}];
+  function show(top){
+    const rows=[h('div.strip'+(top?'.held':''),top?{}:{style:'border-style:dashed'},top||'?')];
+    S.forEach(s=>rows.push(h('div.knot'+(top?'.tied':''),{'aria-hidden':'true'}),h('div.strip'+(top?'.held':''),{},s)));
+    t.draw(h('div.strips',{},rows));
+  }
+  show();
+  const b=t.controls(E.map(e=>({label:e.t,tap(){if(e.c)return t.say(e.c);show(e.t);t.done('b3a.done');}})),true);
+  t.expect(()=>b[1]);
+  t.say('b3a.intro');
 }},
 {id:'links',play(t){
   gaps(t,['The desert is a hard place to live. ',' the sand can get hot enough to burn a paw. ',' many animals stay under the ground all day. ',' when the sun goes down, many of them come out.'],

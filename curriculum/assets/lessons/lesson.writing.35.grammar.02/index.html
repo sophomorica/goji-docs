@@ -61,16 +61,18 @@ button.on{border-color:var(--seal);background:var(--seal-wash)}
 .kept{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:18px;min-height:92px;align-content:start}
 .kept li{padding:6px 12px;border-radius:10px;background:var(--leaf-wash);border:1px solid var(--leaf)}
 .train{display:grid;grid-template-columns:minmax(0,1fr) 110px minmax(0,1fr);align-items:center}
-.car{background:var(--cream);border:3px solid var(--ink);border-radius:14px;padding:20px 12px;font-size:21px;text-align:center;position:relative;min-height:104px;display:grid;place-items:center;transition:transform .5s ease-in-out}
+.car{background:var(--cream);border:3px solid var(--ink);border-radius:14px;padding:20px 12px;font-size:21px;text-align:center;position:relative;min-height:104px;display:grid;place-items:center}
 .car::before,.car::after{content:"";position:absolute;bottom:-20px;width:26px;height:26px;border-radius:50%;background:var(--cream);border:5px solid var(--ink)}
 .car::before{left:16%}.car::after{right:16%}
-.hook{text-align:center;font-weight:700;font-size:26px;border-top:5px solid var(--ink);margin-top:26px;padding-top:4px;min-height:44px;transition:opacity .4s}
+.hook{text-align:center;font-weight:700;font-size:26px;border-top:5px solid var(--ink);margin-top:26px;padding-top:4px;min-height:44px}
 .train.apart .car:first-child{transform:translateX(-12px) rotate(-1.5deg)}
 .train.apart .car:last-child{transform:translateX(14px) rotate(1.5deg)}
 .train.apart .hook{border-top-style:dotted;border-color:var(--mute)}
 .train.crash .car:first-child{transform:translateX(44px) rotate(2deg)}
 .train.crash .car:last-child{transform:translateX(-44px) rotate(-2deg)}
 .train.crash .hook{opacity:0}
+.apart .car,.crash .car{animation:roll .5s ease-in-out}
+@keyframes roll{from{transform:none}}
 .train.held .car,.train.held .hook{border-color:var(--leaf)}
 .read{text-align:center;font-size:23px;font-weight:700;min-height:62px;display:grid;place-items:center;margin:0}
 .bits{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:56px}
@@ -197,6 +199,8 @@ function start(L){
     post({type:'goji-module-finished',id:L.id,beats:L.beats.length});
   }
 
+  // A double-click is one tap. Without this it undoes itself on anything that toggles.
+  document.addEventListener('click',e=>{if(e.detail>1){e.stopPropagation();e.preventDefault();}},true);
   window.addEventListener('message',e=>{
     if(e.source===window.parent&&e.data&&e.data.type==='player.config')document.documentElement.classList.toggle('still',!!e.data.reduced_motion);
   });
@@ -226,11 +230,13 @@ window.Goji={start,h};
 const h=Goji.h;
 const CUES={
   'b1.intro':'One beginning, three joining words. Pick a word and see what it makes you expect.',
-  'b1.so':'So points forward. What did the deep river make happen?',
-  'b1.but':'But means a surprise. What would you not expect at a deep river?',
-  'b1.because':'Because points back. What made the river deep?',
-  'b1.miss':'{word} does not point there. Read it out loud and listen for the odd part.',
-  'b1.got':'That fits. Now try a different joining word.',
+  'b1.so':'The river was deep, so what? Pick what comes next.',
+  'b1.but':'The river was deep, but what? Pick what comes next.',
+  'b1.because':'The river was deep because of what? Pick what comes next.',
+  'b1.gotSo':'Yes. “So” points forward to what happened next.',
+  'b1.gotBut':'Yes. “But” gets us ready for a surprise.',
+  'b1.gotBecause':'Yes. “Because” points back to what made it happen.',
+  'b1.miss':'Read it out loud with “{word}” in the middle. Does that ending make sense?',
   'b1.done':'The river never changed. The joining word decided what could come next.',
   'b2.intro':'The wind and the lamp. One made the other happen. Join them so it makes sense.',
   'b2.odd':'Look at the arrow. Now the lamp is making the wind blow!',
@@ -240,16 +246,20 @@ const CUES={
   'b3.intro':'Each car is a whole sentence. What can hook them together?',
   'b3.none':'No hook at all. The two sentences crash into each other.',
   'b3.comma':'A comma is too weak to hold two whole sentences by itself.',
-  'b3.after':'The comma goes before the joining word, right where the first sentence ends.',
-  'b3.held':'That holds. A comma and a joining word, together.',
-  'b3.second':'Try one more train.',
-  'b3.done':'A comma marks the end of the first sentence, and the word does the joining.',
+  'b3.after':'The comma goes in front of the joining word, not after it.',
+  'b3.word':'The word is there, but these two need a comma in front of it too.',
+  'b3.held':'That holds. A comma and “{word}”, together.',
+  'b3.second':'Here is another train.',
+  'b3.done':'“And”, “but”, “or” and “so” take a comma when they join two sentences. “Because” in the middle does not need one.',
   'b4.intro':'These three sentences say some words again and again. Tap the words we do not need twice.',
   'b4.need':'If that goes, we lose something about the fox. Keep it.',
-  'b4.one':'Good. The fox is still small. What else is said again?',
+  'b4.frame':'We have to say the fox one time. Keep it here.',
+  'b4.one':'Good. The fox is still {word}. What else is said again?',
   'b4.press':'Nothing is said twice now. Press them together.',
   'b4.done':'Fourteen words became eight, and we did not lose anything about the fox.',
-  'b5.intro':'Now stretch one. Pick a question and watch where the answer lands.',
+  'b5.intro':'Now stretch one. Pick a question to answer about the fox.',
+  'b5.which':'{q} Pick the words that tell us.',
+  'b5.miss':'Those words answer a different question. {q}',
   'b5.more':'Look, the picture grew. Pick another question.',
   'b5.done':'Your sentence can hold a lot now. Short ones are good too. You get to choose.',
   'close':'You finished. Now go and catch one in a book.',
@@ -303,9 +313,13 @@ const BEATS=[
     }
   }
   function pick(e){
-    if(e!==j)return t.say('b1.miss',{word:j.w[0].toUpperCase()+j.w.slice(1)});
+    if(e!==j)return t.say('b1.miss',{word:j.w});
     kept.push(j);show(true);
-    if(kept.length===3)t.done('b1.done');else t.say('b1.got');
+    t.say('b1.got'+j.w[0].toUpperCase()+j.w.slice(1));
+    if(kept.length===3){
+      const [b]=t.controls([{label:'Look at all three',go:true,tap(){t.done('b1.done');}}]);
+      t.expect(()=>b);
+    }
   }
   show();t.say('b1.intro');
 }},
@@ -346,7 +360,8 @@ const BEATS=[
 {id:'hook',play(t){
   const T=[
     {a:'The goat climbed the wall',b:'the dog barked below',o:[['no hook','','none'],['only a comma',',','comma'],[', and',', and','held']]},
-    {a:'The bell rang',b:'everyone ran outside',o:[['so,','so,','after'],[', so',', so','held'],['only a comma',',','comma']]}];
+    {a:'The bell rang',b:'everyone ran outside',o:[['so,','so,','after'],[', so',', so','held'],['only a comma',',','comma']]},
+    {a:'You can walk',b:'you can ride with me',o:[['only a comma',',','comma'],['or','or','word'],[', or',', or','held']]}];
   let n=0;
   function show(pick){
     const x=T[n],k=pick&&pick[2],state=!k?'':k==='held'?'.held':k==='none'?'.crash':'.apart';
@@ -359,9 +374,9 @@ const BEATS=[
   function tap(o){
     show(o);
     if(o[2]!=='held')return t.say('b3.'+o[2]);
-    if(n===1)return t.done('b3.done');
-    t.say('b3.held');
-    const [b]=t.controls([{label:'Next train',go:true,tap(){n=1;show();t.say('b3.second');}}]);
+    if(n===T.length-1)return t.done('b3.done');
+    t.say('b3.held',{word:o[1].slice(2)});
+    const [b]=t.controls([{label:'Next train',go:true,tap(){n++;show();t.say('b3.second');}}]);
     t.expect(()=>b);
   }
   show();t.say('b3.intro');
@@ -376,10 +391,10 @@ const BEATS=[
     t.expect(()=>rows[gone.has(0)?1:0].children[0]);
   }
   function tap(i,k){
-    // the frame of the third sentence stays: something has to carry "small" and "red"
-    if(k===1||i===2)return t.say('b4.need');
+    if(k===1)return t.say('b4.need');
+    if(i===2)return t.say('b4.frame');
     gone.add(i);show();
-    if(gone.size<2)return t.say('b4.one');
+    if(gone.size<2)return t.say('b4.one',{word:R[i][1].slice(0,-1)});
     t.say('b4.press');
     const [b]=t.controls([{label:'Press together',go:true,tap(){end=true;show();t.done('b4.done');}}]);
     t.expect(()=>b);
@@ -389,13 +404,21 @@ const BEATS=[
 {id:'stretch',play(t){
   const Q=[
     {q:'When?',a:'At dawn, ',at:0},{q:'How?',a:' silently',at:1},{q:'Where?',a:' across the snow',at:2},{q:'Why?',a:' because it heard an owl',at:3}];
-  const on=new Set();
+  const on=new Set();let ask=null;
   function show(){
     const g=i=>on.has(i)?h('b',{},Q[i].a.trim()):null,sp=i=>on.has(i)?' ':null;
     t.draw(h('p.grow',{},g(0),sp(0),(on.has(0)?'the':'The')+' small red fox ran',sp(1),g(1),sp(2),g(2),sp(3),g(3),'.'),fox(on));
     if(on.size===4)return t.done('b5.done');
-    const b=t.controls(Q.map((x,i)=>({label:x.q,off:on.has(i),tap(){on.add(i);show();if(on.size<4)t.say('b5.more');}})));
-    t.expect(()=>b.find(x=>!x.disabled));
+    if(ask===null){
+      const b=t.controls(Q.map((x,i)=>({label:x.q,off:on.has(i),tap(){ask=i;show();t.say('b5.which',{q:x.q});}})));
+      return t.expect(()=>b.find(x=>!x.disabled));
+    }
+    const left=[2,0,3,1];
+    const b=t.controls(left.map(i=>({label:Q[i].a.trim().replace(',','').toLowerCase(),off:on.has(i),tap(){
+      if(i!==ask)return t.say('b5.miss',{q:Q[ask].q});
+      on.add(i);ask=null;show();if(on.size<4)t.say('b5.more');
+    }})));
+    t.expect(()=>b[left.indexOf(ask)]);
   }
   show();t.say('b5.intro');
 }},
