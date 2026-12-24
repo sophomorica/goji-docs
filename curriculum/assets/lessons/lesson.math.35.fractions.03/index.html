@@ -260,7 +260,13 @@ button svg {
   }
 }
 button:not(:disabled):active { transform:translateY(1px) }
+/* Teaching fix: keep every beat within 720 px tall at 1280 wide, no vertical scroll. */
 @media (min-width:600px) {
+  main { width:min(560px,calc(100% - 32px)); padding:6px 0; gap:6px }
+  [data-slot="line"] { min-height:2.6em }
+  [data-slot="controls"] { min-height:96px }
+}
+@media (min-width:600px) and (max-width:599px) {
   main {
     width:min(760px,calc(100% - 32px),max(482px,calc((100svh - 263px)*1.333333)));
   }
@@ -4918,7 +4924,8 @@ function renderLabels() {
       }
     } else {
       label('?',50,76,'center');
-      if(s.guess) label(s.guess,93,61,'end small tag');
+      // Teaching fix: the echoed guess is labelled and kept away from the result bar.
+      if(s.guess) label('Your guess: '+s.guess,93,3,'end small tag');
     }
   } else if(index===1) {
     if(s.cut===6) {
@@ -4984,7 +4991,8 @@ function renderLabels() {
       label('Least common denominator: 12',50,91,'center small settled');
     } else {
       const answered=s.answer==='7/12';
-      label(answered?'7/12'+unit:'?/12'+unit,7,8,answered?'settled':'');
+      // Teaching fix: the top bar keeps its starting amount and label after Take away.
+      label(aa+unit,7,8);
       label(bb+unit,7,31);
       label(answered?'7/12'+unit:'?',7,54,answered?'settled':'');
       label('1/2',50,73,'center mini settled');
@@ -5138,20 +5146,34 @@ function draw(progress=1,kind='') {
       const y1=y(13),y2=y(36),yr=y(59);
       const hh=H*.095;
       const t=kind==='take'?p:1;
+      // Teaching fix: top bar keeps the starting amount; the taken pieces fade
+      // to empty (marked removed) so the pieces left can be counted.
       frameBar(x,y1,w,hh);
-      shaded(x,y1,w*7/12,hh);
-      if(t<1) {
-        color.copy(colors.seal).lerp(colors.inside,t);
-        shaded(x+w*7/12,y1,w*bottom/12,hh,color);
+      shaded(x,y1,w*top/12,hh);
+      // Recheck fix: taken pieces become empty outlined cells with a dashed edge and
+      // a diagonal-looking mark, so they clearly differ from the pieces still shaded.
+      color.copy(colors.seal).lerp(colors.inside,.2+.8*t);
+      shaded(x+w*7/12,y1,w*bottom/12,hh,color);
+      if(t>=.6){
+        const e=Math.max(1.6,Math.min(2.4,W/220));
+        for(let k=7;k<top;k++){
+          const cx0=x+w*k/12, cw=w/12;
+          rect(cx0,y1,cw,e,'mute');
+          rect(cx0,y1+hh-e,cw,e,'mute');
+          rect(cx0,y1,e,hh,'mute');
+          rect(cx0+cw-e,y1,e,hh,'mute');
+          for(let q=1;q<=5;q++){
+            const fx=cx0+cw*(q/6), fy=y1+hh*(1-q/6);
+            rect(fx-e,fy-e,e*2,e*2,'mute');
+          }
+        }
       }
       divisions(x,y1,w,hh,12,t<.45?a:7/12);
       bar(x,y2,w,hh,12,b);
       frameBar(x,yr,w,hh);
-      if(t<1) {
-        color.copy(colors.inside).lerp(colors.seal,t);
-        shaded(x,yr,w*7/12,hh,color);
-      } else shaded(x,yr,w*7/12,hh);
-      divisions(x,yr,w,hh,12,7/12);
+      // Teaching fix: the bottom result bar stays empty (labelled "?") until the child answers.
+      if(s.answer==='7/12') shaded(x,yr,w*7/12,hh);
+      divisions(x,yr,w,hh,12,s.answer==='7/12'?7/12:0);
       halfMarker(x,yr,w,hh);
       if(s.miss) {
         const q=kind==='count'?p:1;

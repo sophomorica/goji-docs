@@ -21,7 +21,7 @@ After this lesson, the child can add and subtract fractions with unlike denomina
 
 | Step | What | Where |
 |------|------|-------|
-| **Teach** | Two bars, a half and a third, will not count together until both are cut into sixths. Then 3/4 − 1/6, then a ribbon story. Built by Astra for Goji School, 2026-12-15; used here unchanged | [`index.html`](../../../assets/lessons/lesson.math.35.fractions.03/index.html) |
+| **Teach** | Two bars, a half and a third, will not count together until both are cut into sixths. Then 3/4 − 1/6, then a ribbon story. Built by Astra for Goji School, 2026-12-15, with Goji School's accepted fixes (fix2); used here unchanged | [`index.html`](../../../assets/lessons/lesson.math.35.fractions.03/index.html) |
 | **Teach, off the screen** | Fold two paper strips of the same length, one in halves and one in thirds. How can both be folded so all the pieces match? | with a parent |
 | **Practice** | Fractions, levels 7 and 8 (unlike denominators) | math → fractions |
 | **Check** | 10 new problems, 8 to pass, alone, on a day after the lesson | math → fractions, levels 7 and 8, makes new ones each time |
