@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson</title>
+<style>
+:root{
+  --seal:#C6392F;--cream:#FBF6EE;--paper:#EFE8DC;--ink:#2A211E;--leaf:#5A7C4C;--mute:#7A6E64;
+  --line:color-mix(in srgb,var(--mute) 30%,var(--paper));
+  --leaf-ink:color-mix(in srgb,var(--leaf) 65%,var(--ink));
+  --leaf-wash:color-mix(in srgb,var(--leaf) 16%,var(--cream));
+  --seal-ink:color-mix(in srgb,var(--seal) 82%,var(--ink));
+  --seal-wash:color-mix(in srgb,var(--seal) 10%,var(--cream));
+  font:500 18px/1.35 Figtree,Nunito,"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  color:var(--ink);background:var(--cream);
+}
+*{box-sizing:border-box}
+body{margin:0}
+main{width:min(980px,calc(100% - 32px));margin:0 auto;padding:10px 0 12px;display:flex;flex-direction:column;gap:10px}
+[data-slot=brand]{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:44px}
+#seal{width:40px;height:42px;border-radius:14px}
+#seal svg{display:block;height:40px}
+#seal.finished{animation:glow 1.2s ease-in-out}
+@keyframes glow{45%{box-shadow:0 0 22px 8px color-mix(in srgb,var(--leaf) 35%,transparent)}}
+h1{font-size:clamp(20px,3vw,26px);line-height:1.15;font-weight:700;letter-spacing:-.03em;margin:0}
+#progress{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:16px;line-height:1.1;white-space:nowrap}
+#dots{display:flex;gap:6px}
+#dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+#dots i.now{background:var(--seal)}
+#dots i.done{background:var(--leaf)}
+[data-slot=stage]{position:relative;min-height:390px;border-radius:24px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);padding:18px;display:flex;flex-direction:column;justify-content:center;gap:12px;overflow:hidden}
+[data-slot=line]{font-size:clamp(20px,2.5vw,26px);line-height:1.25;min-height:2.5em;display:grid;place-items:center;text-align:center;text-wrap:balance}
+[data-slot=controls]{display:flex;flex-direction:column;gap:8px;min-height:112px}
+#choices,#tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:stretch}
+#choices{min-height:52px}
+button{font:inherit;color:inherit;min-height:46px;min-width:46px;border-radius:14px;border:2px solid var(--mute);background:var(--cream);padding:8px 16px;cursor:pointer;touch-action:manipulation}
+button:hover{border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--seal);border-color:var(--seal);color:var(--cream);font-weight:700}
+button.on{border-color:var(--seal);background:var(--seal-wash)}
+#tools button{border-color:transparent;background:none;font-size:16px;color:var(--mute);color:color-mix(in srgb,var(--mute) 80%,var(--ink));min-height:44px}
+#tools button:hover{border-color:var(--line)}
+.wide button{flex:1 1 180px;max-width:320px;line-height:1.25}
+.tag{font-size:16px;font-weight:700}
+.hide{visibility:hidden}
+@media(max-width:600px){[data-slot=stage]{padding:12px;min-height:340px}.wide button{max-width:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
+
+.strips{display:flex;flex-direction:column;width:min(100%,820px);margin:auto}
+.strip{width:100%;text-align:left;font-size:20px;line-height:1.25;padding:12px 18px;border:2px solid var(--line);border-radius:14px;background:var(--cream);min-height:52px}
+.strip.held{border-color:var(--leaf);background:var(--leaf-wash)}
+.strip.up{border-color:var(--seal);background:var(--seal-wash);transform:translateX(10px)}
+.strip.out{border-style:dashed;border-color:var(--mute);background:none;opacity:.8;margin-top:14px;width:auto;align-self:flex-end}
+.strip mark{background:none;color:inherit;font-weight:700;text-decoration:underline 3px;text-underline-offset:4px;text-decoration-color:var(--mute)}
+.strip.held mark{text-decoration-color:var(--leaf)}
+.knot{height:16px;margin-left:34px;border-left:5px dotted color-mix(in srgb,var(--mute) 45%,var(--paper));width:0}
+.knot.tied{border-left:5px solid var(--leaf)}
+.job{text-align:center;font-weight:700;font-size:20px}
+.para{font-size:23px;line-height:1.65;margin:auto;max-width:800px}
+.gap{display:inline-block;min-width:130px;border-bottom:4px solid var(--mute);text-align:center;font-weight:700;line-height:1.2;color:var(--mute)}
+.gap.now{border-color:var(--seal);color:var(--seal-ink)}
+.gap.full{border-color:var(--leaf);color:var(--leaf-ink)}
+.dial{display:flex;gap:10px;justify-content:center;align-items:center;font-weight:700;font-size:20px;text-align:center}
+.house svg{display:block;height:150px;margin:auto}
+@media(max-width:600px){.strip{font-size:18px;padding:10px 12px}.para{font-size:20px}.gap{min-width:90px}}
+</style>
+</head>
+<body>
+<script>
+// Shared shell for Goji teach lessons (format 2). build.py inlines it into each index.html.
+// A lesson calls Goji.start({id, version, title, cues, beats}). A beat is {id, play(t)}.
+(function(){
+'use strict';
+const SEAL='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 126" aria-hidden="true"><defs><filter id="sf" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="4"></feDisplacementMap></filter></defs><path d="M 84 16 C 86 6 96 2 104 7 C 101 16 92 20 84 16" fill="#5A7C4C"></path><g filter="url(#sf)"><rect x="12" y="18" width="96" height="96" rx="14" fill="#C6392F"></rect><circle cx="44" cy="60" r="6.5" fill="#FBF6EE"></circle><circle cx="78" cy="60" r="6.5" fill="#FBF6EE"></circle><path d="M 61 60 V 76 C 61 86 53 89 46 84" fill="none" stroke="#FBF6EE" stroke-width="7" stroke-linecap="round"></path></g></svg>';
+
+// h('button.card.on', {onclick, key}, ...children). `key` lets redraw() give the focus back.
+function h(sel,props,...kids){
+  const [tag,...cls]=sel.split('.'),el=document.createElement(tag);
+  el.className=cls.join(' ');
+  if(tag==='button')el.type='button';
+  for(const [k,v] of Object.entries(props||{})){
+    if(k==='key')el.dataset.key=v;
+    else if(k==='style')el.style.cssText=v;
+    else if(k==='html')el.innerHTML=v;
+    else if(k in el)el[k]=v;
+    else el.setAttribute(k,v);
+  }
+  el.append(...kids.flat(Infinity).filter(k=>k!=null&&k!==false));
+  return el;
+}
+
+function start(L){
+  const post=m=>window.parent.postMessage(m,'*');
+  const used=new Set();
+  let beat=-1,finished=false,expected=null,line='',voiceOn=true,voice=null;
+
+  document.title=L.title;
+  const stage=h('section',{'data-slot':'stage','aria-label':'Lesson'}),
+    caption=h('div',{'data-slot':'line',role:'status','aria-live':'polite'}),
+    choices=h('div',{id:'choices'}),
+    seal=h('div',{id:'seal',html:SEAL}),step=h('span'),dots=h('div',{id:'dots'}),
+    voiceBtn=h('button',{onclick(){voiceOn=!voiceOn;voiceBtn.textContent=voiceOn?'Voice on':'Voice off';voiceOn?speak():hush();}},'Voice on');
+  L.beats.forEach(()=>dots.append(h('i')));
+  document.body.append(h('main',{},
+    h('header',{'data-slot':'brand'},seal,h('h1',{},L.title),h('div',{id:'progress'},step,dots)),
+    stage,caption,
+    h('section',{'data-slot':'controls','aria-label':'Choices'},choices,
+      h('div',{id:'tools'},h('button',{onclick:()=>speak()},'Hear it again'),voiceBtn))));
+
+  // ---- voice: the caption always carries the line, speech is extra
+  const synth=window.speechSynthesis;
+  function pickVoice(){
+    const all=synth.getVoices().filter(v=>/^en/i.test(v.lang));
+    voice=all.find(v=>/Samantha|Karen|Moira|Tessa|Fiona|Zira|Aria|Jenny|Google US English|female/i.test(v.name))||all.find(v=>/en.US/i.test(v.lang))||all[0]||null;
+  }
+  if(synth){pickVoice();synth.addEventListener&&synth.addEventListener('voiceschanged',pickVoice);}
+  function hush(){if(synth)synth.cancel();}
+  function speak(){
+    if(!synth||!voiceOn||!line)return;
+    hush();
+    const u=new SpeechSynthesisUtterance(line);
+    if(voice)u.voice=voice;
+    u.rate=.92;u.pitch=1.05;synth.speak(u);
+  }
+  // say('b1.intro') or say('b1.miss',{word:'so'}) for a cue holding {word}
+  function say(id,fill){
+    if(!(id in L.cues))throw new Error('no cue '+id);
+    used.add(id);
+    line=L.cues[id].replace(/\{(\w+)\}/g,(_,k)=>fill[k]);
+    caption.replaceChildren(h('span',{},line));
+    speak();
+  }
+
+  // ---- what a beat can use
+  function swap(box,nodes){
+    const a=document.activeElement,key=box.contains(a)&&a.dataset.key;
+    box.replaceChildren(...nodes);
+    const back=key&&[...box.querySelectorAll('[data-key]')].find(e=>e.dataset.key===key);
+    if(back)back.focus();
+  }
+  const t={
+    say,
+    draw:(...nodes)=>swap(stage,nodes),
+    // buttons under the caption: [{label, tap, go, on, off}]. `wide` is for whole sentences.
+    controls(list,wide){
+      choices.className=wide?'wide':'';
+      const made=list.map(b=>h('button'+(b.go?'.go':'')+(b.on?'.on':''),{onclick:b.tap,disabled:!!b.off,key:b.label},b.label));
+      swap(choices,made);
+      return made;
+    },
+    // tells the test run which tap moves the lesson on. Never shown to the child.
+    expect(fn){expected=fn;},
+    done(cue,fill){
+      if(cue)say(cue,fill);
+      const [b]=t.controls([{label:beat===L.beats.length-1?'Finish':'Keep going',go:true,tap:next}]);
+      expected=()=>b;
+      b.focus({preventScroll:true});
+    },
+  };
+
+  function next(){
+    hush();
+    beat++;
+    [...dots.children].forEach((d,i)=>d.className=i<beat?'done':i===beat?'now':'');
+    if(beat===L.beats.length)return finish();
+    step.textContent='Step '+(beat+1)+' of '+L.beats.length;
+    expected=null;choices.replaceChildren();stage.replaceChildren();
+    post({type:'goji-module-beat',id:L.id,beat});
+    L.beats[beat].play(t);
+  }
+  function finish(){
+    finished=true;expected=null;
+    step.textContent='Finished';choices.replaceChildren();
+    stage.replaceChildren(h('div',{style:'max-width:620px;margin:auto;text-align:center;font-size:22px'},
+      h('p',{style:'font-weight:700;font-size:26px;margin:0 0 12px'},L.door.title),
+      h('p',{style:'margin:0'},L.door.text)));
+    say('close');
+    seal.className='finished';
+    document.documentElement.dataset.gojiFinished='true';
+    post({type:'goji-module-finished',id:L.id,beats:L.beats.length});
+  }
+
+  // A double-click is one tap. Without this it undoes itself on anything that toggles.
+  document.addEventListener('click',e=>{if(e.detail>1){e.stopPropagation();e.preventDefault();}},true);
+  window.addEventListener('message',e=>{
+    if(e.source===window.parent&&e.data&&e.data.type==='player.config')document.documentElement.classList.toggle('still',!!e.data.reduced_motion);
+  });
+  // Read-only view for the validator. It cannot move the lesson.
+  window.__goji={
+    id:L.id,
+    beat:()=>beat<L.beats.length?L.beats[beat].id:'close',
+    state:()=>({finished,beatIndex:beat,beats:L.beats.length}),
+    cuesUsed:()=>[...used],cues:()=>Object.keys(L.cues),
+    actions(){
+      const want=expected&&expected();
+      return [...document.querySelectorAll('[data-slot=stage] button,#choices button')].filter(b=>!b.disabled&&b.offsetParent&&getComputedStyle(b).visibility!=='hidden').map(b=>{
+        const r=b.getBoundingClientRect();
+        return {label:b.innerText.trim().slice(0,60),x:r.left+r.width/2,y:r.top+r.height/2,expected:b===want};
+      });
+    },
+  };
+  post({type:'lesson.ready',id:L.id,version:L.version});
+  next();
+}
+window.Goji={start,h};
+})();
+
+</script>
+<script>
+'use strict';
+const h=Goji.h;
+const CUES={
+  'b1.intro':'Someone cut up a paragraph. Tap two strips to trade their places until every knot is tied.',
+  'b1.held':'Now tap the strip you want to trade it with.',
+  'b1.top':'The top strip has to tell us what this is all about. This one is only a part of the story.',
+  'b1.those':'“Those logs” are which logs? The strip about cutting down trees goes above this one.',
+  'b1.them':'The gaps between what? Find the strip that “them” points back to. It goes above this one.',
+  'b1.end':'The water cannot be held back until the dam is finished. That strip comes last.',
+  'b1.done':'Every sentence leans on the one before it. That is why the order matters.',
+  'b2.intro':'Every strip here is true. One of them still does not belong. Lift it out.',
+  'b2.job':'That one helps tell how a bat hears its way. Put it back and look again.',
+  'b2.top':'That one tells us what the paragraph is about. Without it we are lost.',
+  'b2.found':'It is true, but it does not help this paragraph do its job. It can go in a different one.',
+  'b2.two':'This writer wants people to agree with them. Which strip does not help?',
+  'b2.reason':'That one is a reason to build the path. Keep it.',
+  'b2.claim':'That one says what the writer wants. Keep it.',
+  'b2.done':'Being true is not enough. Every sentence has to help the main one.',
+  'b3a.intro':'This paragraph lost its first sentence. Which one tells the big idea of these three?',
+  'b3a.wide':'That could start any page about penguins. Say what these three sentences are telling us.',
+  'b3a.small':'That is one more small part. Find one that covers all three.',
+  'b3a.done':'It is not too big and not too small. A reader knows just what is coming.',
+  'b3.intro':'Linking words tell the reader how the next sentence fits. What should go in the first gap?',
+  'b3.example':'The next sentence is one way the desert is hard. Which words mean “here is one”?',
+  'b3.result':'Animals stay under the ground, and the hot sand is the reason. Which words say that?',
+  'b3.turn':'All day it was quiet, and now everything changes. Which word turns us around?',
+  'b3.next':'That fits. Now the next gap.',
+  'b3.done':'“For example”, “as a result”, “however”. Each one is a small sign that shows the reader the way.',
+  'b4.intro':'Same house, same wind. First, write it for a spooky story. Pick the words that give you a chill.',
+  'b4.plain':'That one is true, but it does not make us feel anything. Find a spookier one.',
+  'b4.flip':'Now write it for a weather report. The reader needs facts. What did the wind do?',
+  'b4.fuzzy':'A weather report has to be exact. Which one could you measure?',
+  'b4.done':'The wind was the same. You picked words to fit the job.',
+  'b5.intro':'This paragraph has no ending yet. Which last sentence finishes it?',
+  'b5.copy':'That says the first sentence over again. The reader already knows it.',
+  'b5.fresh':'That starts a brand new idea. An ending should close the door, not open one.',
+  'b5.done':'It comes back to the big idea and uses what we just read.',
+  'close':'You finished. Now it is your turn to build one.',
+};
+// text with *words* that point back underlined
+const words=s=>s.split('*').map((w,i)=>i%2?h('mark',{},w):w);
+
+function gaps(t,parts,answers,opts,cues){
+  let i=0;
+  function show(){
+    const p=h('p.para',{},parts.map((x,k)=>[x,k<answers.length?h('span.gap'+(k<i?'.full':k===i?'.now':''),{},k<i?answers[k]:'?'):null]));
+    t.draw(p);
+    if(i===answers.length)return;
+    const b=t.controls(opts.map(o=>({label:o,tap(){
+      if(o!==answers[i])return t.say(cues[i]);
+      i++;show();
+      if(i===answers.length)t.done('b3.done');else t.say('b3.next');
+    }})));
+    t.expect(()=>b[opts.indexOf(answers[i])]);
+  }
+  show();
+}
+
+const BEATS=[
+{id:'order',play(t){
+  const S=['Beavers build a dam to make a deep, safe pond.','*First*, they cut down small trees with their teeth.','Next, they drag *those logs* into the stream.','Then they seal the gaps between *them* with mud.','With *the water held back*, a deep pond fills up behind the dam.'];
+  const order=[2,4,0,3,1];let up=null,done=false;
+  // a strip is tied when it sits right under the one it points back to
+  const ok=k=>k===0?order[0]===0:order[k]>0&&order[k-1]===order[k]-1;
+  function show(){
+    const rows=[],btns=[];
+    order.forEach((s,k)=>{
+      if(k)rows.push(h('div.knot'+(ok(k)?'.tied':''),{'aria-hidden':'true'}));
+      const held=ok(k)||(k<4&&ok(k+1));
+      const b=h((done?'div':'button')+'.strip'+(up===k?'.up':held?'.held':''),done?{}:{onclick:()=>tap(k),key:'s'+s},words(S[s]));
+      btns.push(b);rows.push(b);
+    });
+    t.draw(h('div.strips',{},rows));
+    t.expect(()=>{const k=order.findIndex((s,i)=>s!==i);return up===null?btns[k]:up===k?btns[order.indexOf(k)]:btns[up];});
+  }
+  function tap(k){
+    if(up===null){up=k;show();return t.say('b1.held');}
+    if(up===k){up=null;show();return hint();}
+    [order[up],order[k]]=[order[k],order[up]];up=null;
+    done=order.every((s,i)=>s===i);show();
+    if(done)t.done('b1.done');else hint();
+  }
+  function hint(){
+    const k=order.findIndex((s,i)=>s!==i);
+    // the strip that sits too early names what it is waiting for
+    t.say(k===0?'b1.top':order[k]===4?'b1.end':order[k]===3?'b1.them':'b1.those');
+  }
+  show();t.say('b1.intro');
+}},
+{id:'stray',play(t){
+  const P=[
+    {job:'The job: tell how a bat finds its way in the dark',s:['A bat finds its way in the dark by listening.','It makes a high squeak as it flies.','The sound bounces off a moth and comes back.','Bats hang upside down when they sleep.','From that echo, the bat knows where the moth is.'],out:3,top:'b2.top',keep:'b2.job'},
+    {job:'The job: get the town to build a bike path',s:['Our town should build a bike path on Mill Road.','Forty students ride that road to school every day.','Mill Road is named after an old flour mill.','Trucks pass them with very little room to spare.','A path would give bikes a safe place of their own.'],out:2,top:'b2.claim',keep:'b2.reason'}];
+  let n=0;
+  function show(found){
+    const p=P[n],btns=p.s.map((s,i)=>h((found?'div':'button')+'.strip'+(found?(i===p.out?'.out':'.held'):''),found?{}:{onclick:()=>tap(i),key:'s'+i},s));
+    const rows=[];
+    btns.forEach((b,i)=>{if(found&&i===p.out)return;if(rows.length)rows.push(h('div.knot'+(found?'.tied':''),{'aria-hidden':'true'}));rows.push(b);});
+    if(found)rows.push(btns[p.out]);
+    t.draw(h('div.job',{},p.job),h('div.strips',{},rows));
+    t.expect(()=>btns[p.out]);
+  }
+  function tap(i){
+    const p=P[n];
+    if(i!==p.out)return t.say(i===0?p.top:p.keep);
+    show(true);
+    if(n===1)return t.done('b2.done');
+    t.say('b2.found');
+    const [b]=t.controls([{label:'Next paragraph',go:true,tap(){n=1;t.controls([]);show();t.say('b2.two');}}]);
+    t.expect(()=>b);
+  }
+  show();t.say('b2.intro');
+}},
+{id:'opening',play(t){
+  const S=['He holds it on top of his feet, under a warm fold of skin.','He goes more than two months without eating.','When the wind blows hard, he huddles close to the other fathers.'];
+  const E=[{t:'Penguins are amazing birds.',c:'b3a.wide'},{t:'An emperor penguin father works hard to keep his egg safe.'},{t:'The egg must not touch the ice.',c:'b3a.small'}];
+  function show(top){
+    const rows=[h('div.strip'+(top?'.held':''),top?{}:{style:'border-style:dashed'},top||'?')];
+    S.forEach(s=>rows.push(h('div.knot'+(top?'.tied':''),{'aria-hidden':'true'}),h('div.strip'+(top?'.held':''),{},s)));
+    t.draw(h('div.strips',{},rows));
+  }
+  show();
+  const b=t.controls(E.map(e=>({label:e.t,tap(){if(e.c)return t.say(e.c);show(e.t);t.done('b3a.done');}})),true);
+  t.expect(()=>b[1]);
+  t.say('b3a.intro');
+}},
+{id:'links',play(t){
+  gaps(t,['The desert is a hard place to live. ',' the sand can get hot enough to burn a paw. ',' many animals stay under the ground all day. ',' when the sun goes down, many of them come out.'],
+    ['For example,','As a result,','However,'],['However,','For example,','As a result,'],['b3.example','b3.result','b3.turn']);
+  t.say('b3.intro');
+}},
+{id:'tone',play(t){
+  const R=[
+    {label:'Spooky story',a:'moaned through the empty house',o:['moved through the house','moaned through the empty house','was in the house'],miss:'b4.plain'},
+    {label:'Weather report',a:'blew from the north at 40 miles an hour',o:['blew from the north at 40 miles an hour','was really bad','howled like a hungry wolf'],miss:'b4.fuzzy'}];
+  let n=0;const got=[];
+  const HOUSE='<svg viewBox="0 0 260 150" aria-hidden="true"><path d="M70 146V70L130 28L190 70V146Z" fill="#FBF6EE" stroke="#2A211E" stroke-width="5" stroke-linejoin="round"/><path d="M116 146V108H144V146" fill="#EFE8DC" stroke="#2A211E" stroke-width="5"/><path d="M88 78H106V96H88ZM154 78H172V96H154Z" fill="#7A6E64" stroke="#2A211E" stroke-width="4"/><path d="M4 60H40C54 60 54 44 42 44M4 78H52M202 58H240C254 58 254 42 242 42M204 80H254" fill="none" stroke="#7A6E64" stroke-width="5" stroke-linecap="round"/></svg>';
+  function show(){
+    t.draw(h('div.house',{html:HOUSE}),...R.map((r,k)=>h('div.dial',{style:k>n?'visibility:hidden':''},h('span',{},r.label+':'),h('span',{style:'font-weight:500'},'The wind ',h('span.gap'+(got[k]?'.full':'.now'),{},got[k]||'?'),'.'))));
+    if(got.length===2)return;
+    const b=t.controls(R[n].o.map(o=>({label:o,tap:()=>tap(o)})),true);
+    t.expect(()=>b[R[n].o.indexOf(R[n].a)]);
+  }
+  function tap(o){
+    if(o!==R[n].a)return t.say(R[n].miss);
+    got.push(o);
+    if(n===1){show();return t.done('b4.done');}
+    n=1;show();t.say('b4.flip');
+  }
+  show();t.say('b4.intro');
+}},
+{id:'ending',play(t){
+  const S=['Our town should build a bike path on Mill Road.','Forty students ride that road to school every day.','Trucks pass them with very little room to spare.','A path would give bikes a safe place of their own.'];
+  const E=[
+    {t:'Our town should build a bike path on Mill Road.',c:'b5.copy'},
+    {t:'The town should fix the swimming pool, too.',c:'b5.fresh'},
+    {t:'Forty students are waiting for a safer ride to school.'}];
+  function show(end){
+    const rows=[];
+    S.concat(end||[]).forEach((s,i)=>{if(i)rows.push(h('div.knot.tied',{'aria-hidden':'true'}));rows.push(h('div.strip.held',{},s));});
+    if(!end)rows.push(h('div.knot',{'aria-hidden':'true'}),h('div.strip',{style:'border-style:dashed'},'?'));
+    t.draw(h('div.strips',{},rows));
+  }
+  show();
+  const b=t.controls(E.map(e=>({label:e.t,tap(){if(e.c)return t.say(e.c);show(e.t);t.done('b5.done');}})),true);
+  t.expect(()=>b[2]);
+  t.say('b5.intro');
+}},
+];
+Goji.start({...{"id": "lesson.writing.35.compose.01", "version": 1, "title": "Build a clear paragraph"},cues:CUES,beats:BEATS,door:{
+  title:'Build one of your own',
+  text:'Open Writing. Pick something you know a lot about. Start with one sentence that says your big idea. Add three sentences that help it, in an order that makes sense. Then close the door with a good ending.'}});
+</script>
+</body>
+</html>

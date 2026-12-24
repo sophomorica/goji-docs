@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson</title>
+<style>
+/*SHELL_CSS*/
+.join{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center}
+.part{border:2px solid var(--line);border-radius:16px;background:var(--cream);padding:16px;font-size:22px;line-height:1.25;min-height:92px;display:grid;place-items:center;text-align:center}
+.part.blank{border-style:dashed;border-color:var(--mute);color:color-mix(in srgb,var(--mute) 80%,var(--ink))}
+.part.good{border-color:var(--leaf);background:var(--leaf-wash)}
+.link{font-size:24px;font-weight:700;min-width:104px;min-height:56px;border-radius:14px;display:grid;place-items:center;padding:0 12px;border:2px dashed var(--mute)}
+.link.set{border:2px solid var(--seal);background:var(--seal);color:var(--cream)}
+.mean{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;min-height:96px;font-size:18px;text-align:center}
+.mean svg{width:150px;height:64px;display:block;margin:auto}
+.mean .why{font-weight:700;font-size:17px}
+.kept{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:18px;min-height:92px;align-content:start}
+.kept li{padding:6px 12px;border-radius:10px;background:var(--leaf-wash);border:1px solid var(--leaf)}
+.train{display:grid;grid-template-columns:minmax(0,1fr) 110px minmax(0,1fr);align-items:center}
+.car{background:var(--cream);border:3px solid var(--ink);border-radius:14px;padding:20px 12px;font-size:21px;text-align:center;position:relative;min-height:104px;display:grid;place-items:center}
+.car::before,.car::after{content:"";position:absolute;bottom:-20px;width:26px;height:26px;border-radius:50%;background:var(--cream);border:5px solid var(--ink)}
+.car::before{left:16%}.car::after{right:16%}
+.hook{text-align:center;font-weight:700;font-size:26px;border-top:5px solid var(--ink);margin-top:26px;padding-top:4px;min-height:44px}
+.train.apart .car:first-child{transform:translateX(-12px) rotate(-1.5deg)}
+.train.apart .car:last-child{transform:translateX(14px) rotate(1.5deg)}
+.train.apart .hook{border-top-style:dotted;border-color:var(--mute)}
+.train.crash .car:first-child{transform:translateX(44px) rotate(2deg)}
+.train.crash .car:last-child{transform:translateX(-44px) rotate(-2deg)}
+.train.crash .hook{opacity:0}
+.apart .car,.crash .car{animation:roll .5s ease-in-out}
+@keyframes roll{from{transform:none}}
+.train.held .car,.train.held .hook{border-color:var(--leaf)}
+.read{text-align:center;font-size:23px;font-weight:700;min-height:62px;display:grid;place-items:center;margin:0}
+.bits{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:56px}
+.bits button,.bits span{font-size:22px}
+.bits .gone{opacity:.35;text-decoration:line-through}
+.grow{font-size:27px;line-height:1.5;text-align:center;font-weight:500;margin:0;min-height:84px;display:block;align-content:center}
+.pic svg{display:block;width:min(100%,680px);margin:auto}
+.grow b{color:var(--seal-ink)}
+@media(max-width:600px){.join{grid-template-columns:1fr}.link{justify-self:center}.mean svg{width:90px}.train{grid-template-columns:minmax(0,1fr) 70px minmax(0,1fr)}.car{font-size:18px;padding:12px 6px}.part{min-height:64px;font-size:20px}}
+</style>
+</head>
+<body>
+<script>
+/*SHELL_JS*/
+</script>
+<script>
+'use strict';
+const h=Goji.h;
+const CUES={
+  'b1.intro':'One beginning, three joining words. Pick a word and see what it makes you expect.',
+  'b1.so':'The river was deep, so what? Pick what comes next.',
+  'b1.but':'The river was deep, but what? Pick what comes next.',
+  'b1.because':'The river was deep because of what? Pick what comes next.',
+  'b1.gotSo':'Yes. “So” points forward to what happened next.',
+  'b1.gotBut':'Yes. “But” gets us ready for a surprise.',
+  'b1.gotBecause':'Yes. “Because” points back to what made it happen.',
+  'b1.miss':'Read it out loud with “{word}” in the middle. Does that ending make sense?',
+  'b1.done':'The river never changed. The joining word decided what could come next.',
+  'b2.intro':'The wind and the lamp. One made the other happen. Join them so it makes sense.',
+  'b2.odd':'Look at the arrow. Now the lamp is making the wind blow!',
+  'b2.one':'That makes sense. There is another way. Can you find it?',
+  'b2.same':'You found that one already. Turn the sentences around and look for the other.',
+  'b2.done':'Two sentences, one meaning. When you turn them around, the joining word has to change too.',
+  'b3.intro':'Each car is a whole sentence. What can hook them together?',
+  'b3.none':'No hook at all. The two sentences crash into each other.',
+  'b3.comma':'A comma is too weak to hold two whole sentences by itself.',
+  'b3.after':'The comma goes in front of the joining word, not after it.',
+  'b3.word':'The word is there, but these two need a comma in front of it too.',
+  'b3.held':'That holds. A comma and “{word}”, together.',
+  'b3.second':'Here is another train.',
+  'b3.done':'“And”, “but”, “or” and “so” take a comma when they join two sentences. “Because” in the middle does not need one.',
+  'b4.intro':'These three sentences say some words again and again. Tap the words we do not need twice.',
+  'b4.need':'If that goes, we lose something about the fox. Keep it.',
+  'b4.frame':'We have to say the fox one time. Keep it here.',
+  'b4.one':'Good. The fox is still {word}. What else is said again?',
+  'b4.press':'Nothing is said twice now. Press them together.',
+  'b4.done':'Fourteen words became eight, and we did not lose anything about the fox.',
+  'b5.intro':'Now stretch one. Pick a question to answer about the fox.',
+  'b5.which':'{q} Pick the words that tell us.',
+  'b5.miss':'Those words answer a different question. {q}',
+  'b5.more':'Look, the picture grew. Pick another question.',
+  'b5.done':'Your sentence can hold a lot now. Short ones are good too. You get to choose.',
+  'close':'You finished. Now go and catch one in a book.',
+};
+// meaning pictures: what the join says about the two ideas
+const ARROW={
+  right:'<svg viewBox="0 0 150 64" aria-hidden="true"><path d="M8 32H128M108 14L132 32L108 50" fill="none" stroke="#5A7C4C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  left:'<svg viewBox="0 0 150 64" aria-hidden="true"><path d="M142 32H22M42 14L18 32L42 50" fill="none" stroke="#5A7C4C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  turn:'<svg viewBox="0 0 150 64" aria-hidden="true"><path d="M8 46H62C84 46 66 16 90 16H128M110 4L132 16L110 30" fill="none" stroke="#C6392F" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
+for(const k of ['left','right'])ARROW[k+'Odd']=ARROW[k].replace('#5A7C4C','#C6392F');
+const PIC={
+  wind:'<svg viewBox="0 0 120 64" aria-hidden="true"><path d="M8 24H74C92 24 92 6 78 6C70 6 67 12 68 16M8 38H100C116 38 114 56 102 56C95 56 92 51 93 47M8 52H56" fill="none" stroke="#7A6E64" stroke-width="6" stroke-linecap="round"/></svg>',
+  lamp:'<svg viewBox="0 0 120 64" aria-hidden="true"><path d="M46 18H74L82 50H38Z" fill="#EFE8DC" stroke="#2A211E" stroke-width="4" stroke-linejoin="round"/><path d="M34 58H86M52 18C52 4 68 4 68 18" fill="none" stroke="#2A211E" stroke-width="5" stroke-linecap="round"/><path d="M60 46C54 38 66 36 58 26" fill="none" stroke="#7A6E64" stroke-width="4" stroke-linecap="round"/></svg>'};
+const pic=k=>h('span',{html:PIC[k]+'<span>'+k+'</span>'});
+const mean=(a,kind,word,b)=>h('div.mean',{},h('div',{},a),h('div',{},h('div',{html:ARROW[kind]}),h('div.why',{},word)),h('div',{},b));
+
+// the fox scene: each answer adds what it lets you see
+function fox(on){
+  const g=(i,s)=>on.has(i)?s:'';
+  return h('div.pic',{html:'<svg viewBox="0 0 600 170" aria-hidden="true">'
+    +g(0,'<circle cx="92" cy="122" r="44" fill="#C6392F" fill-opacity=".28"/><circle cx="92" cy="122" r="28" fill="#C6392F" fill-opacity=".45"/>')
+    +'<path d="M0 138H600" stroke="#7A6E64" stroke-width="4" stroke-linecap="round"/>'
+    +g(2,'<path d="M0 138C70 118 130 134 200 128C290 120 350 138 430 128C500 120 560 132 600 126V170H0Z" fill="#FBF6EE"/><path d="M0 138C70 118 130 134 200 128C290 120 350 138 430 128C500 120 560 132 600 126" fill="none" stroke="#7A6E64" stroke-opacity=".5" stroke-width="3"/>')
+    +g(3,'<path d="M508 134V20M508 60L556 34M508 84L470 62" stroke="#2A211E" stroke-width="9" stroke-linecap="round"/><path d="M536 40C528 8 566 8 560 40C556 52 540 52 536 40Z" fill="#7A6E64"/><circle cx="543" cy="24" r="5" fill="#FBF6EE"/><circle cx="554" cy="24" r="5" fill="#FBF6EE"/><path d="M548 29V34" stroke="#C6392F" stroke-width="3" stroke-linecap="round"/>')
+    +'<g transform="translate(250 66)"><path d="M6 34C-30 16 -52 26 -66 40C-46 52 -22 52 8 46Z" fill="#C6392F"/><path d="M-66 40C-58 34 -52 32 -46 32C-48 40 -48 44 -44 48C-54 48 -60 45 -66 40Z" fill="#FBF6EE"/><path d="M4 30C24 18 58 20 78 26L92 8L98 20L108 14L108 28L126 38C116 46 102 46 94 44C80 56 28 58 6 48Z" fill="#C6392F"/><path d="M126 38C116 46 104 46 96 44C102 38 112 36 126 38Z" fill="#FBF6EE"/><circle cx="106" cy="30" r="2.6" fill="#2A211E"/><path d="M14 46L-6 64M26 50L16 68M76 48L98 62M66 50L82 68" stroke="#2A211E" stroke-width="7" stroke-linecap="round"/></g>'
+    +g(1,'<path d="M120 100H158M104 114H150M132 86H166" stroke="#7A6E64" stroke-opacity=".6" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 10"/>')
+    +'</svg>'});
+}
+
+const BEATS=[
+{id:'expect',play(t){
+  const J=[
+    {w:'so',show:', so',kind:'right',why:'made this happen',end:'nobody could walk across.'},
+    {w:'but',show:', but',kind:'turn',why:'surprise',end:'the deer crossed anyway.'},
+    {w:'because',show:'because',kind:'left',why:'this made it happen',end:'it had rained all week.'}];
+  const ENDS=[J[1],J[2],J[0]];
+  const kept=[];let j=null;
+  function show(fit){
+    t.draw(
+      h('div.join',{},h('div.part',{},'The river was deep'),h('div.link'+(j?'.set':''),{},j?j.show:'join'),h('div.part'+(fit?'.good':'.blank'),{},fit?j.end:'what comes next?')),
+      j?mean('deep river',j.kind,j.why,fit?j.end.replace('.',''):'?'):h('div.mean'),
+      h('ul.kept',{},kept.map(k=>h('li',{},'The river was deep'+(k.w==='because'?' ':'')+k.show+' '+k.end))));
+    if(j&&!fit){
+      const b=t.controls(ENDS.map(e=>({label:e.end,tap:()=>pick(e)})),true);
+      t.expect(()=>b.find(x=>x.textContent===j.end));
+    }else{
+      const left=J.filter(x=>!kept.includes(x));
+      const b=t.controls(left.map(x=>({label:x.w,tap(){j=x;show();t.say('b1.'+x.w);}})));
+      t.expect(()=>b[0]);
+    }
+  }
+  function pick(e){
+    if(e!==j)return t.say('b1.miss',{word:j.w});
+    kept.push(j);show(true);
+    t.say('b1.got'+j.w[0].toUpperCase()+j.w.slice(1));
+    if(kept.length===3){
+      const [b]=t.controls([{label:'Look at all three',go:true,tap(){t.done('b1.done');}}]);
+      t.expect(()=>b);
+    }
+  }
+  show();t.say('b1.intro');
+}},
+{id:'cause',play(t){
+  const W={full:'the wind blew hard',pic:'wind'},P={full:'the lamp went out',pic:'lamp'};
+  let first=W,word=null;const found=new Set();
+  const up=s=>s[0].toUpperCase()+s.slice(1);
+  const sentence=(a,w,b)=>up(a.full)+(w==='so'?', so ':' because ')+b.full+'.';
+  function show(){
+    const second=first===W?P:W;
+    const cause=word==='so'?first:second,ok=cause===W;
+    t.draw(
+      h('div.join',{},h('div.part'+(word&&ok?'.good':''),{},up(first.full)),h('div.link'+(word?'.set':''),{},word?(word==='so'?', so':'because'):'join'),h('div.part'+(word&&ok?'.good':''),{},second.full)),
+      word?mean(pic(first.pic),(word==='so'?'right':'left')+(ok?'':'Odd'),'made it happen',pic(second.pic)):h('div.mean'),
+      h('ul.kept',{},[...found].map(s=>h('li',{},s))));
+    if(found.size===2)return;
+    const b=t.controls([
+      {label:'so',on:word==='so',tap:()=>set('so')},
+      {label:'because',on:word==='because',tap:()=>set('because')},
+      {label:'Turn them around',tap(){first=second;if(word)judge();else show();}}]);
+    t.expect(()=>{
+      const needSo=!found.has(sentence(W,'so',P));
+      return (first===W)!==needSo?b[2]:needSo?b[0]:b[1];
+    });
+  }
+  function set(w){word=w;judge();}
+  function judge(){
+    const second=first===W?P:W,ok=(word==='so'?first:second)===W,s=sentence(first,word,second);
+    const had=found.has(s);
+    if(ok)found.add(s);
+    show();
+    if(!ok)t.say('b2.odd');
+    else if(found.size===2)t.done('b2.done');
+    else t.say(had?'b2.same':'b2.one');
+  }
+  show();t.say('b2.intro');
+}},
+{id:'hook',play(t){
+  const T=[
+    {a:'The goat climbed the wall',b:'the dog barked below',o:[['no hook','','none'],['only a comma',',','comma'],[', and',', and','held']]},
+    {a:'The bell rang',b:'everyone ran outside',o:[['so,','so,','after'],[', so',', so','held'],['only a comma',',','comma']]},
+    {a:'You can walk',b:'you can ride with me',o:[['only a comma',',','comma'],['or','or','word'],[', or',', or','held']]}];
+  let n=0;
+  function show(pick){
+    const x=T[n],k=pick&&pick[2],state=!k?'':k==='held'?'.held':k==='none'?'.crash':'.apart';
+    const text=pick?x.a+(pick[1]&&pick[1][0]!==','?' ':'')+pick[1]+' '+x.b+'.':'';
+    t.draw(h('p.read',{},text),h('div.train'+state,{},h('div.car',{},x.a),h('div.hook',{},pick?pick[1]:'?'),h('div.car',{},x.b)),h('div',{style:'height:26px'}));
+    if(k==='held')return;
+    const b=t.controls(x.o.map(o=>({label:o[0],on:o===pick,tap:()=>tap(o)})));
+    t.expect(()=>b[x.o.findIndex(o=>o[2]==='held')]);
+  }
+  function tap(o){
+    show(o);
+    if(o[2]!=='held')return t.say('b3.'+o[2]);
+    if(n===T.length-1)return t.done('b3.done');
+    t.say('b3.held',{word:o[1].slice(2)});
+    const [b]=t.controls([{label:'Next train',go:true,tap(){n++;show();t.say('b3.second');}}]);
+    t.expect(()=>b);
+  }
+  show();t.say('b3.intro');
+}},
+{id:'squeeze',play(t){
+  const R=[['The fox was','small.'],['The fox was','red.'],['The fox','slipped under the gate.']];
+  const gone=new Set();let end=false;
+  function show(){
+    if(end)return t.draw(h('p.grow',{},'The ',h('b',{},'small'),' ',h('b',{},'red'),' fox slipped under the gate.'),fox(new Set()));
+    const rows=R.map((r,i)=>h('div.bits',{},r.map((w,k)=>h('button'+(k===0&&gone.has(i)?'.gone':''),{key:i+'-'+k,disabled:k===0&&gone.has(i),onclick:()=>tap(i,k)},w))));
+    t.draw(...rows);
+    t.expect(()=>rows[gone.has(0)?1:0].children[0]);
+  }
+  function tap(i,k){
+    if(k===1)return t.say('b4.need');
+    if(i===2)return t.say('b4.frame');
+    gone.add(i);show();
+    if(gone.size<2)return t.say('b4.one',{word:R[i][1].slice(0,-1)});
+    t.say('b4.press');
+    const [b]=t.controls([{label:'Press together',go:true,tap(){end=true;show();t.done('b4.done');}}]);
+    t.expect(()=>b);
+  }
+  show();t.say('b4.intro');
+}},
+{id:'stretch',play(t){
+  const Q=[
+    {q:'When?',a:'At dawn, ',at:0},{q:'How?',a:' silently',at:1},{q:'Where?',a:' across the snow',at:2},{q:'Why?',a:' because it heard an owl',at:3}];
+  const on=new Set();let ask=null;
+  function show(){
+    const g=i=>on.has(i)?h('b',{},Q[i].a.trim()):null,sp=i=>on.has(i)?' ':null;
+    t.draw(h('p.grow',{},g(0),sp(0),(on.has(0)?'the':'The')+' small red fox ran',sp(1),g(1),sp(2),g(2),sp(3),g(3),'.'),fox(on));
+    if(on.size===4)return t.done('b5.done');
+    if(ask===null){
+      const b=t.controls(Q.map((x,i)=>({label:x.q,off:on.has(i),tap(){ask=i;show();t.say('b5.which',{q:x.q});}})));
+      return t.expect(()=>b.find(x=>!x.disabled));
+    }
+    const left=[2,0,3,1];
+    const b=t.controls(left.map(i=>({label:Q[i].a.trim().replace(',','').toLowerCase(),off:on.has(i),tap(){
+      if(i!==ask)return t.say('b5.miss',{q:Q[ask].q});
+      on.add(i);ask=null;show();if(on.size<4)t.say('b5.more');
+    }})));
+    t.expect(()=>b[left.indexOf(ask)]);
+  }
+  show();t.say('b5.intro');
+}},
+];
+Goji.start({.../*LESSON*/{},cues:CUES,beats:BEATS,door:{
+  title:'Catch one in a book',
+  text:'Open the book you are reading. Find a sentence with because, but or so in it. Take it apart into two short sentences. Then put it back together a different way.'}});
+</script>
+</body>
+</html>

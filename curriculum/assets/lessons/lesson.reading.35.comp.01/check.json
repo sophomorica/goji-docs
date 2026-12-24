@@ -1,0 +1,352 @@
+{
+  "skill": "5.RI.1",
+  "kind": "new_passage",
+  "draw": "One passage this child has not had before, with all five questions.",
+  "passages": [
+    {
+      "id": "serum-run",
+      "title": "The Race to Nome",
+      "text": [
+        "In January 1925, children in Nome, Alaska, were getting very sick with a disease called diphtheria. The town's doctor needed medicine, and he needed it fast. The closest supply was hundreds of miles away. The sea was frozen, and the only planes were not safe to fly in such bitter cold.",
+        "So the medicine went by dog sled. A train carried it as close as the tracks came. From there, about 20 drivers and 150 dogs passed it from team to team, day and night. A dog named Togo led his team over the longest and most dangerous part. A dog named Balto led the last team into town.",
+        "The teams covered 674 miles in less than six days. The medicine was frozen when it arrived, but it still worked. The town was saved."
+      ],
+      "items": [
+        {
+          "prompt": "Which sentence tells the main idea of the whole passage?",
+          "choices": [
+            "Balto led the last team of dogs into the town of Nome, Alaska, in the cold.",
+            "Teams of sled dogs worked together to bring medicine to a town in danger.",
+            "Dogs have helped people in many different ways for a very long time.",
+            "Planes in 1925 were not safe to fly when the weather was very cold."
+          ],
+          "answer": "Teams of sled dogs worked together to bring medicine to a town in danger.",
+          "not_yet": {
+            "Balto led the last team of dogs into the town of Nome, Alaska, in the cold.": "too small: one detail",
+            "Dogs have helped people in many different ways for a very long time.": "too wide: covers any dog story",
+            "Planes in 1925 were not safe to fly when the weather was very cold.": "too small: one detail"
+          }
+        },
+        {
+          "prompt": "What is the second paragraph mostly about?",
+          "choices": [
+            "Why the children in the town were getting sick",
+            "What Togo and Balto were like as puppies",
+            "How long the train tracks in Alaska were",
+            "How the medicine traveled from team to team"
+          ],
+          "answer": "How the medicine traveled from team to team",
+          "not_yet": {
+            "Why the children in the town were getting sick": "main idea of another paragraph",
+            "What Togo and Balto were like as puppies": "not in the passage",
+            "How long the train tracks in Alaska were": "not in the passage"
+          }
+        },
+        {
+          "prompt": "Why did the medicine have to go by dog sled?",
+          "choices": [
+            "Ships and planes could not make the trip in winter.",
+            "The doctor in Nome owned a very fast team of dogs.",
+            "The medicine had to stay frozen the whole way there.",
+            "The train drivers did not want to go all the way to Alaska."
+          ],
+          "answer": "Ships and planes could not make the trip in winter.",
+          "not_yet": {
+            "The doctor in Nome owned a very fast team of dogs.": "not in the passage",
+            "The medicine had to stay frozen the whole way there.": "mixes up a detail",
+            "The train drivers did not want to go all the way to Alaska.": "not in the passage"
+          }
+        },
+        {
+          "prompt": "Which detail best shows that the trip took teamwork?",
+          "choices": [
+            "The sea around the town was frozen.",
+            "The medicine was frozen when it came.",
+            "About 20 drivers passed the medicine along.",
+            "The disease in Nome was called diphtheria."
+          ],
+          "answer": "About 20 drivers passed the medicine along.",
+          "not_yet": {
+            "The sea around the town was frozen.": "true, but supports a different point",
+            "The medicine was frozen when it came.": "true, but supports a different point",
+            "The disease in Nome was called diphtheria.": "true, but supports a different point"
+          }
+        },
+        {
+          "prompt": "Which detail could a short summary leave out?",
+          "choices": [
+            "Children in Nome were very sick.",
+            "A dog named Balto led the last team.",
+            "Dog teams carried the medicine.",
+            "The medicine arrived and worked."
+          ],
+          "answer": "A dog named Balto led the last team.",
+          "not_yet": {
+            "Children in Nome were very sick.": "needed: why it happened",
+            "Dog teams carried the medicine.": "needed: how it happened",
+            "The medicine arrived and worked.": "needed: what happened in the end"
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaf-color",
+      "title": "The Colors That Were Hiding",
+      "text": [
+        "All summer, a maple leaf looks green. The green comes from chlorophyll. The leaf uses it, with sunlight, air and water, to make food for the tree. A leaf has so much chlorophyll that it covers up the other colors.",
+        "In the fall, the days get shorter and cooler. There is less light, so the tree stops making chlorophyll, and the green fades away. Now the yellow and orange can be seen. They were in the leaf the whole time.",
+        "Red is different. Many trees make their red color in the fall, from sugar trapped in the leaf. Sunny days and cool nights bring out the brightest reds. Before long, the tree seals off each leaf, and the wind carries it down."
+      ],
+      "items": [
+        {
+          "prompt": "Which sentence tells the main idea of the whole passage?",
+          "choices": [
+            "Yellow and orange are in a maple leaf during the whole summer.",
+            "Trees are some of the most beautiful living things on the Earth.",
+            "The wind carries the leaves down after the tree seals them off.",
+            "Leaves change color because of what happens inside them in the fall."
+          ],
+          "answer": "Leaves change color because of what happens inside them in the fall.",
+          "not_yet": {
+            "Yellow and orange are in a maple leaf during the whole summer.": "too small: one detail",
+            "Trees are some of the most beautiful living things on the Earth.": "too wide: an opinion that covers any tree",
+            "The wind carries the leaves down after the tree seals them off.": "too small: one detail"
+          }
+        },
+        {
+          "prompt": "Why do yellow and orange show up in the fall?",
+          "choices": [
+            "The green covering them fades.",
+            "The tree makes them out of trapped sugar.",
+            "The cool nights paint them on the leaf.",
+            "The leaf soaks up more sunlight than before."
+          ],
+          "answer": "The green covering them fades.",
+          "not_yet": {
+            "The tree makes them out of trapped sugar.": "mixes up red with yellow and orange",
+            "The cool nights paint them on the leaf.": "not in the passage",
+            "The leaf soaks up more sunlight than before.": "turned around: there is less light"
+          }
+        },
+        {
+          "prompt": "How is red different from yellow and orange?",
+          "choices": [
+            "It is hiding in the leaf all summer.",
+            "It helps the leaf make food for the tree.",
+            "Trees make it in the fall.",
+            "It only shows up after the leaf falls."
+          ],
+          "answer": "Trees make it in the fall.",
+          "not_yet": {
+            "It is hiding in the leaf all summer.": "mixes up red with yellow and orange",
+            "It helps the leaf make food for the tree.": "that is chlorophyll",
+            "It only shows up after the leaf falls.": "not in the passage"
+          }
+        },
+        {
+          "prompt": "What is the first paragraph mostly about?",
+          "choices": [
+            "How a tree seals off its leaves",
+            "Why a leaf looks green in the summer",
+            "Why maple trees are better than others",
+            "What sunny days do to a red leaf"
+          ],
+          "answer": "Why a leaf looks green in the summer",
+          "not_yet": {
+            "How a tree seals off its leaves": "a detail from another paragraph",
+            "Why maple trees are better than others": "not in the passage",
+            "What sunny days do to a red leaf": "a detail from another paragraph"
+          }
+        },
+        {
+          "prompt": "Which detail best helps explain why the green fades?",
+          "choices": [
+            "The wind carries the leaves down.",
+            "Red comes from trapped sugar.",
+            "Yellow is there the whole time.",
+            "The tree stops making chlorophyll."
+          ],
+          "answer": "The tree stops making chlorophyll.",
+          "not_yet": {
+            "The wind carries the leaves down.": "true, but supports a different point",
+            "Red comes from trapped sugar.": "true, but supports a different point",
+            "Yellow is there the whole time.": "true, but supports a different point"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lighthouse-lens",
+      "title": "A Light You Could See for Miles",
+      "text": [
+        "Long ago, sailors were often in the most danger when they were almost home. Rocks near the shore could sink a ship, and at night no one could see them. Lighthouses helped, but their lamps were weak. Much of the light went up into the sky or back toward the land, where no ship needed it.",
+        "In the 1820s, a French scientist named Augustin Fresnel found a better way. He put rings of cut glass around the lamp. Each ring bent the light a little, so that most of it went out in one strong beam.",
+        "The new lens did not need a bigger flame. It just stopped wasting the light. Ships could now see some lighthouses from 20 miles away. Soon the lenses were shining on coasts all around the world."
+      ],
+      "items": [
+        {
+          "prompt": "Which sentence tells the main idea of the whole passage?",
+          "choices": [
+            "A new kind of lens made lighthouses much better at warning ships.",
+            "Augustin Fresnel was a scientist who lived in France in the 1820s.",
+            "Many inventions have made life safer for people around the world.",
+            "Rocks near the shore could sink a ship that was almost home."
+          ],
+          "answer": "A new kind of lens made lighthouses much better at warning ships.",
+          "not_yet": {
+            "Augustin Fresnel was a scientist who lived in France in the 1820s.": "too small: one detail",
+            "Many inventions have made life safer for people around the world.": "too wide: covers any invention",
+            "Rocks near the shore could sink a ship that was almost home.": "too small: one detail"
+          }
+        },
+        {
+          "prompt": "How did the new lens make the light stronger?",
+          "choices": [
+            "It used a much bigger flame.",
+            "It sent more light into the sky.",
+            "It bent the light into one beam.",
+            "It moved the lamp closer to ships."
+          ],
+          "answer": "It bent the light into one beam.",
+          "not_yet": {
+            "It used a much bigger flame.": "the passage says the opposite",
+            "It sent more light into the sky.": "that was the old problem",
+            "It moved the lamp closer to ships.": "not in the passage"
+          }
+        },
+        {
+          "prompt": "What problem does the first paragraph explain?",
+          "choices": [
+            "The new glass lenses cost far too much to make.",
+            "Old lighthouse lamps wasted much of their light.",
+            "Sailors did not know how to find the way back home.",
+            "There were no lighthouses near any of the rocks."
+          ],
+          "answer": "Old lighthouse lamps wasted much of their light.",
+          "not_yet": {
+            "The new glass lenses cost far too much to make.": "not in the passage",
+            "Sailors did not know how to find the way back home.": "close, but the problem was the weak light",
+            "There were no lighthouses near any of the rocks.": "the passage says there were"
+          }
+        },
+        {
+          "prompt": "The writer says the lens stopped wasting light. Which detail best supports that point?",
+          "choices": [
+            "Sailors were in danger close to home.",
+            "Fresnel was a scientist from France.",
+            "The lenses were used around the world.",
+            "Each ring of glass bent the light outward."
+          ],
+          "answer": "Each ring of glass bent the light outward.",
+          "not_yet": {
+            "Sailors were in danger close to home.": "true, but supports a different point",
+            "Fresnel was a scientist from France.": "true, but supports a different point",
+            "The lenses were used around the world.": "true, but supports a different point"
+          }
+        },
+        {
+          "prompt": "Which sentence belongs in a short summary?",
+          "choices": [
+            "Glass rings let ships see the light from far away.",
+            "The scientist who made the new lens came from France.",
+            "The rings of glass that went around the lamp had been cut.",
+            "Sailors like to look at the shore when they are almost home."
+          ],
+          "answer": "Glass rings let ships see the light from far away.",
+          "not_yet": {
+            "The scientist who made the new lens came from France.": "true, but small",
+            "The rings of glass that went around the lamp had been cut.": "true, but small",
+            "Sailors like to look at the shore when they are almost home.": "not in the passage"
+          }
+        }
+      ]
+    },
+    {
+      "id": "saturday-library",
+      "title": "Open the Library on Saturday",
+      "text": [
+        "The Oak Street Library is closed every Saturday. The town should open it for three hours each Saturday morning.",
+        "First, many families cannot get there during the week. In a town survey, 6 out of 10 parents said they work until after the library closes. On Saturday, they could bring their children.",
+        "Second, it would not cost much. The heat and lights are already on, because the building has a meeting room that is used on Saturdays. The town would only need to pay two people for three hours.",
+        "The library is the coziest place in town. It should not stay closed on the one morning when families are free to use it."
+      ],
+      "items": [
+        {
+          "prompt": "What is the main point the writer wants readers to agree with?",
+          "choices": [
+            "The library is the coziest place in the town.",
+            "Parents should work fewer hours each week.",
+            "The library should open on Saturday mornings.",
+            "Libraries are important to people everywhere."
+          ],
+          "answer": "The library should open on Saturday mornings.",
+          "not_yet": {
+            "The library is the coziest place in the town.": "an opinion, not the main point",
+            "Parents should work fewer hours each week.": "not in the passage",
+            "Libraries are important to people everywhere.": "too wide: covers any library"
+          }
+        },
+        {
+          "prompt": "Which evidence supports the point that families cannot come during the week?",
+          "choices": [
+            "The meeting room is already used on Saturdays.",
+            "6 out of 10 parents work until after it closes.",
+            "The town would pay two people for three hours.",
+            "The library is the coziest place in the town."
+          ],
+          "answer": "6 out of 10 parents work until after it closes.",
+          "not_yet": {
+            "The meeting room is already used on Saturdays.": "supports the other point",
+            "The town would pay two people for three hours.": "supports the other point",
+            "The library is the coziest place in the town.": "an opinion, not evidence"
+          }
+        },
+        {
+          "prompt": "Which sentence from the passage is only an opinion?",
+          "choices": [
+            "“The Oak Street Library is closed every Saturday.”",
+            "“The town would only need to pay two people for three hours.”",
+            "“First, many families cannot get there during the week.”",
+            "“The library is the coziest place in town.”"
+          ],
+          "answer": "“The library is the coziest place in town.”",
+          "not_yet": {
+            "“The Oak Street Library is closed every Saturday.”": "can be checked",
+            "“The town would only need to pay two people for three hours.”": "can be checked",
+            "“First, many families cannot get there during the week.”": "can be checked with the survey"
+          }
+        },
+        {
+          "prompt": "What is the third paragraph mostly about?",
+          "choices": [
+            "Why opening would not cost much",
+            "Why the meeting room should close on Saturday",
+            "How many parents answered the town's survey",
+            "Who the two people working there would be"
+          ],
+          "answer": "Why opening would not cost much",
+          "not_yet": {
+            "Why the meeting room should close on Saturday": "not in the passage",
+            "How many parents answered the town's survey": "not in the passage",
+            "Who the two people working there would be": "not in the passage"
+          }
+        },
+        {
+          "prompt": "Which new fact would best help the writer's second point?",
+          "choices": [
+            "Many children in the town love to read.",
+            "The library was built 80 years ago.",
+            "Two helpers offered to work for free.",
+            "The next town has a bigger library."
+          ],
+          "answer": "Two helpers offered to work for free.",
+          "not_yet": {
+            "Many children in the town love to read.": "helps, but not with the cost",
+            "The library was built 80 years ago.": "does not help either point",
+            "The next town has a bigger library.": "does not help either point"
+          }
+        }
+      ]
+    }
+  ]
+}

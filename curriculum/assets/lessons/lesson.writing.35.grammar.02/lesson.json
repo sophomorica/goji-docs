@@ -1,0 +1,32 @@
+{
+  "format": 2,
+  "id": "lesson.writing.35.grammar.02",
+  "title": "Change the join",
+  "subject": "writing",
+  "band": "35",
+  "grade_hint": "5",
+  "skill": "5.LU.1",
+  "va_sol": ["5.LU.1", "5.LU.2"],
+  "objectives": ["obj.writing.35.grammar.02"],
+  "comes_after": ["4.LU.1"],
+  "duration_min": 12,
+  "stages": ["teach"],
+  "completion": "goji-module-finished",
+  "module_id": "lesson.writing.35.grammar.02",
+  "teach": {
+    "parent_card": "Say two facts out loud, like \"It rained\" and \"We stayed in\". Join them with so, then because, then but. Ask what changed."
+  },
+  "practice": [
+    { "app": "typing", "note": "Type five joined sentences from the current book." },
+    { "app": "writing", "note": "Write three sentences about today: one with so, one with but, one with because." }
+  ],
+  "check": { "kind": "bank", "file": "check.json", "n_items": 10, "pass": 8 },
+  "parent_questions": [
+    "Did they join two whole sentences with a word that fits the meaning?",
+    "Is there a comma before and, but, or, or so when it joins two sentences?",
+    "Can they say it another way and keep the meaning?"
+  ],
+  "reduced_motion": true,
+  "version": 1,
+  "entry": "index.html"
+}
