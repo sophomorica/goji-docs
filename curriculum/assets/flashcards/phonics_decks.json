@@ -340,6 +340,296 @@
         {"front": "said", "back": "said  · Aesop dialogue"},
         {"front": "there", "back": "there"}
       ]
+    },
+    {
+      "id": "math-k2-numerals-20",
+      "name": "Numbers to 20 — numeral and dots",
+      "color": "#5AA3BF",
+      "objective": "obj.math.k2.place-value.01",
+      "lesson": "lesson.math.k2.place-value.01",
+      "cards": [
+        {"front": "0", "back": "no dots  ·  zero means none"},
+        {"front": "1", "back": "●  ·  one"},
+        {"front": "2", "back": "● ●  ·  two"},
+        {"front": "3", "back": "● ● ●  ·  three"},
+        {"front": "4", "back": "● ● ● ●  ·  four"},
+        {"front": "5", "back": "● ● ● ● ●  ·  five"},
+        {"front": "6", "back": "● ● ● ● ●  ●  ·  six"},
+        {"front": "7", "back": "● ● ● ● ●  ● ●  ·  seven"},
+        {"front": "8", "back": "● ● ● ● ●  ● ● ●  ·  eight"},
+        {"front": "9", "back": "● ● ● ● ●  ● ● ● ●  ·  nine"},
+        {"front": "10", "back": "● ● ● ● ●  ● ● ● ● ●  ·  ten"},
+        {"front": "11", "back": "● ● ● ● ●  ● ● ● ● ●  ●  ·  eleven"},
+        {"front": "12", "back": "● ● ● ● ●  ● ● ● ● ●  ● ●  ·  twelve"},
+        {"front": "13", "back": "● ● ● ● ●  ● ● ● ● ●  ● ● ●  ·  thirteen"},
+        {"front": "14", "back": "● ● ● ● ●  ● ● ● ● ●  ● ● ● ●  ·  fourteen"},
+        {"front": "15", "back": "● ● ● ● ●  ● ● ● ● ●  ● ● ● ● ●  ·  fifteen"},
+        {"front": "16", "back": "● ● ● ● ●  ● ● ● ● ●  ● ● ● ● ●  ●  ·  sixteen"},
+        {"front": "17", "back": "● ● ● ● ●  ● ● ● ● ●  ● ● ● ● ●  ● ●  ·  seventeen"},
+        {"front": "18", "back": "● ● ● ● ●  ● ● ● ● ●  ● ● ● ● ●  ● ● ●  ·  eighteen"},
+        {"front": "19", "back": "● ● ● ● ●  ● ● ● ● ●  ● ● ● ● ●  ● ● ● ●  ·  nineteen"},
+        {"front": "20", "back": "● ● ● ● ●  ● ● ● ● ●  ● ● ● ● ●  ● ● ● ● ●  ·  twenty"}
+      ]
+    },
+    {
+      "id": "nouns-verbs-k2",
+      "name": "Nouns and verbs — naming words and doing words",
+      "color": "#E0A93B",
+      "objective": "obj.writing.k2.grammar.02",
+      "lesson": "lesson.writing.k2.grammar.02",
+      "cards": [
+        {"front": "fox", "back": "noun  ·  a naming word"},
+        {"front": "hen", "back": "noun  ·  a naming word"},
+        {"front": "dog", "back": "noun  ·  a naming word"},
+        {"front": "wolf", "back": "noun  ·  a naming word"},
+        {"front": "sheep", "back": "noun  ·  a naming word"},
+        {"front": "tree", "back": "noun  ·  a naming word"},
+        {"front": "river", "back": "noun  ·  a naming word"},
+        {"front": "nest", "back": "noun  ·  a naming word"},
+        {"front": "lion", "back": "noun  ·  a naming word"},
+        {"front": "mouse", "back": "noun  ·  a naming word"},
+        {"front": "run", "back": "verb  ·  a doing word"},
+        {"front": "hop", "back": "verb  ·  a doing word"},
+        {"front": "jump", "back": "verb  ·  a doing word"},
+        {"front": "swim", "back": "verb  ·  a doing word"},
+        {"front": "sing", "back": "verb  ·  a doing word"},
+        {"front": "eat", "back": "verb  ·  a doing word"},
+        {"front": "sleep", "back": "verb  ·  a doing word"},
+        {"front": "fly", "back": "verb  ·  a doing word"},
+        {"front": "dig", "back": "verb  ·  a doing word"},
+        {"front": "growl", "back": "verb  ·  a doing word"}
+      ]
+    },
+    {
+      "id": "parts-of-speech-35",
+      "name": "Words have jobs — parts of speech",
+      "color": "#3F7D4E",
+      "objective": "obj.writing.35.grammar.01",
+      "lesson": "lesson.writing.35.grammar.01",
+      "cards": [
+        {"front": "The brave lion roared.   [brave]", "back": "adjective  ·  it describes the noun lion"},
+        {"front": "The rabbit hopped quickly.   [quickly]", "back": "adverb  ·  it tells how the rabbit hopped"},
+        {"front": "Alice saw a white rabbit.   [white]", "back": "adjective  ·  it describes the noun rabbit"},
+        {"front": "They played croquet with the Queen.   [They]", "back": "pronoun  ·  it stands for the players' names"},
+        {"front": "The Queen shouted at the cards.   [shouted]", "back": "verb  ·  it tells what the Queen did"},
+        {"front": "The forest was dark.   [was]", "back": "verb  ·  a linking verb, it joins forest and dark"},
+        {"front": "Beauty was gentle, and he loved his master.   [and]", "back": "conjunction  ·  it joins two sentences"},
+        {"front": "She gave the scarecrow a brain.   [She]", "back": "pronoun  ·  it stands for Dorothy's name"},
+        {"front": "The tired horse walked slowly home.   [slowly]", "back": "adverb  ·  it tells how the horse walked"},
+        {"front": "We wanted to play, but it rained.   [but]", "back": "conjunction  ·  it joins two sentences, showing contrast"},
+        {"front": "The old barn stood beside the river.   [barn]", "back": "noun  ·  a thing"},
+        {"front": "The children laughed loudly.   [laughed]", "back": "verb  ·  it tells what the children did"},
+        {"front": "A tiny bird sang in the tall tree.   [tiny]", "back": "adjective  ·  it describes the noun bird"},
+        {"front": "He found the lost kite.   [He]", "back": "pronoun  ·  it stands for a person's name"},
+        {"front": "You can read, or you can draw.   [or]", "back": "conjunction  ·  it joins two choices"},
+        {"front": "The puppy ran fast across the yard.   [fast]", "back": "adverb  ·  it tells how the puppy ran"},
+        {"front": "Three friends shared a sweet apple.   [friends]", "back": "noun  ·  people"},
+        {"front": "It was cold, so we lit the fire.   [so]", "back": "conjunction  ·  it joins two sentences, showing a result"}
+      ]
+    },
+    {
+      "id": "vocab-alice-ch1",
+      "name": "Word collector — Alice, Chapter 1: Down the Rabbit-Hole",
+      "color": "#8E2A23",
+      "objective": "obj.reading.35.vocab.01",
+      "lesson": "lesson.reading.35.vocab.01",
+      "cards": [
+        {"front": "remarkable", "back": "unusual or surprising  ·  \"nothing so very remarkable in that\""},
+        {"front": "curious", "back": "strange, or eager to know  ·  \"What a curious feeling!\""},
+        {"front": "curiosity", "back": "a strong wish to know or find out  ·  Alice was \"burning with curiosity\""},
+        {"front": "labelled", "back": "marked with a name or label  ·  the jar was labelled \"Orange Marmalade\""},
+        {"front": "disappointment", "back": "the sad feeling when something is not what you hoped  ·  the jar was empty"},
+        {"front": "anxiously", "back": "in a worried way  ·  Alice said anxiously, \"Which way?\""},
+        {"front": "ventured", "back": "dared to do something that might be risky  ·  Alice ventured to taste the bottle"},
+        {"front": "ignorant", "back": "not knowing something  ·  Alice feared she would seem ignorant"}
+      ]
+    },
+    {
+      "id": "vocab-alice-ch2",
+      "name": "Word collector — Alice, Chapter 2: The Pool of Tears",
+      "color": "#8E2A23",
+      "objective": "obj.reading.35.vocab.01",
+      "lesson": "lesson.reading.35.vocab.01",
+      "cards": [
+        {"front": "curiouser", "back": "Alice's made-up word for \"more curious,\" meaning stranger  ·  \"Curiouser and curiouser!\""},
+        {"front": "queer", "back": "strange or odd  ·  \"How queer everything is today!\""},
+        {"front": "sorrowful", "back": "sad  ·  Alice cried out \"in a sorrowful tone\""},
+        {"front": "desperate", "back": "ready to try anything because nothing else seems to help  ·  Alice felt so desperate"},
+        {"front": "offended", "back": "upset because someone said or did something hurtful  ·  the Mouse was offended"},
+        {"front": "hastily", "back": "quickly  ·  Alice hastily dried her eyes"},
+        {"front": "shrill", "back": "high and sharp in sound  ·  the Mouse cried in a shrill voice"},
+        {"front": "inquisitively", "back": "in a way that shows curiosity  ·  the Mouse looked at her inquisitively"}
+      ]
+    },
+    {
+      "id": "vocab-alice-ch3",
+      "name": "Word collector — Alice, Chapter 3: A Caucus-Race and a Long Tale",
+      "color": "#8E2A23",
+      "objective": "obj.reading.35.vocab.01",
+      "lesson": "lesson.reading.35.vocab.01",
+      "cards": [
+        {"front": "draggled", "back": "wet and dirty, hanging limply  ·  the birds with draggled feathers"},
+        {"front": "consultation", "back": "a meeting to talk something over  ·  they had a consultation about getting dry"},
+        {"front": "prize", "back": "a reward for winning  ·  \"everybody has won, and all must have prizes\""},
+        {"front": "solemnly", "back": "in a serious, formal way  ·  the Dodo solemnly presented the thimble"},
+        {"front": "melancholy", "back": "sad  ·  Alice said she was as wet as ever in a melancholy tone"},
+        {"front": "offended", "back": "upset because someone said or did something hurtful"},
+        {"front": "sulky", "back": "quietly bad-tempered  ·  the Lory turned sulky"},
+        {"front": "gravely", "back": "seriously  ·  said in a grave, serious way"}
+      ]
+    },
+    {
+      "id": "vocab-alice-ch4",
+      "name": "Word collector — Alice, Chapter 4: The Rabbit Sends in a Little Bill",
+      "color": "#8E2A23",
+      "objective": "obj.reading.35.vocab.01",
+      "lesson": "lesson.reading.35.vocab.01",
+      "cards": [
+        {"front": "anxiously", "back": "in a worried way"},
+        {"front": "neatly", "back": "tidily and carefully  ·  the plan was \"neatly and simply arranged\""},
+        {"front": "presently", "back": "soon; after a little while  ·  Presently the Rabbit came up to the door"},
+        {"front": "enormous", "back": "very large  ·  Alice grows enormous inside the Rabbit's house"},
+        {"front": "flustered", "back": "nervous and confused  ·  Bill the Lizard says he is a deal too flustered to tell"},
+        {"front": "cucumber-frame", "back": "a low glass frame used to grow cucumbers  ·  Bill lands in one"},
+        {"front": "pebble", "back": "a small, smooth stone  ·  the pebbles turn into little cakes"},
+        {"front": "resource", "back": "a way of solving a problem  ·  Alice thinks of a way out"}
+      ]
+    },
+    {
+      "id": "vocab-alice-ch5",
+      "name": "Word collector — Alice, Chapter 5: Advice from a Caterpillar",
+      "color": "#8E2A23",
+      "objective": "obj.reading.35.vocab.01",
+      "lesson": "lesson.reading.35.vocab.01",
+      "cards": [
+        {"front": "contemptuously", "back": "in a way that shows scorn, as if something is beneath you  ·  the Caterpillar speaks contemptuously"},
+        {"front": "indignantly", "back": "in an angry way, because something seems unfair  ·  Alice answers indignantly"},
+        {"front": "contradicted", "back": "said the opposite of what someone said  ·  Alice contradicted the Caterpillar"},
+        {"front": "timidly", "back": "shyly  ·  Alice speaks timidly at first"},
+        {"front": "patiently", "back": "calmly, without complaining while waiting"},
+        {"front": "graceful", "back": "moving smoothly and beautifully  ·  Alice tries to keep her neck graceful"},
+        {"front": "melancholy", "back": "sad"},
+        {"front": "chrysalis", "back": "the stage of a caterpillar before it becomes a butterfly"}
+      ]
+    },
+    {
+      "id": "vocab-alice-ch6",
+      "name": "Word collector — Alice, Chapter 6: Pig and Pepper",
+      "color": "#8E2A23",
+      "objective": "obj.reading.35.vocab.01",
+      "lesson": "lesson.reading.35.vocab.01",
+      "cards": [
+        {"front": "livery", "back": "a special uniform worn by servants  ·  a footman in livery"},
+        {"front": "timidly", "back": "shyly  ·  Alice knocks timidly"},
+        {"front": "extraordinary", "back": "very unusual  ·  Alice calls the grin extraordinary"},
+        {"front": "grinning", "back": "smiling widely  ·  the Cheshire Cat keeps grinning"},
+        {"front": "anxiously", "back": "in a worried way"},
+        {"front": "dreadfully", "back": "very badly, or very much  ·  \"dreadfully ugly\""},
+        {"front": "cauldron", "back": "a large pot for cooking  ·  the Duchess's cook stirs a cauldron"},
+        {"front": "solemn", "back": "serious  ·  a solemn voice"}
+      ]
+    },
+    {
+      "id": "vocab-alice-ch7",
+      "name": "Word collector — Alice, Chapter 7: A Mad Tea-Party",
+      "color": "#8E2A23",
+      "objective": "obj.reading.35.vocab.01",
+      "lesson": "lesson.reading.35.vocab.01",
+      "cards": [
+        {"front": "riddle", "back": "a puzzle question  ·  \"Why is a raven like a writing-desk?\""},
+        {"front": "rudeness", "back": "impolite behavior  ·  \"This piece of rudeness was more than Alice could bear\""},
+        {"front": "confused", "back": "mixed up and unable to think clearly  ·  Alice was very much confused"},
+        {"front": "mournfully", "back": "sadly  ·  the Dormouse speaks mournfully"},
+        {"front": "indignantly", "back": "in an angry way, because something seems unfair"},
+        {"front": "impatiently", "back": "in a way that shows you do not want to wait"},
+        {"front": "extraordinary", "back": "very unusual"},
+        {"front": "twinkling", "back": "in a moment; very quickly  ·  round goes the clock in a twinkling"}
+      ]
+    },
+    {
+      "id": "vocab-alice-ch8",
+      "name": "Word collector — Alice, Chapter 8: The Queen's Croquet-Ground",
+      "color": "#8E2A23",
+      "objective": "obj.reading.35.vocab.01",
+      "lesson": "lesson.reading.35.vocab.01",
+      "cards": [
+        {"front": "procession", "back": "a line of people walking in order  ·  the royal procession"},
+        {"front": "Majesty", "back": "a title used for a king or queen  ·  \"your Majesty\""},
+        {"front": "furious", "back": "very angry  ·  the Queen is furious"},
+        {"front": "execution", "back": "the carrying out of a death sentence  ·  the Queen shouts \"Off with his head!\""},
+        {"front": "arguments", "back": "reasons given for or against something  ·  the executioner argues with the King"},
+        {"front": "sulky", "back": "quietly bad-tempered"},
+        {"front": "impertinent", "back": "rude; not showing proper respect"},
+        {"front": "provoking", "back": "annoying  ·  Alice finds the game provoking"}
+      ]
+    },
+    {
+      "id": "vocab-alice-ch9",
+      "name": "Word collector — Alice, Chapter 9: The Mock Turtle's Story",
+      "color": "#8E2A23",
+      "objective": "obj.reading.35.vocab.01",
+      "lesson": "lesson.reading.35.vocab.01",
+      "cards": [
+        {"front": "patiently", "back": "calmly, without complaining"},
+        {"front": "indignantly", "back": "in an angry way, because something seems unfair"},
+        {"front": "savage", "back": "fierce or angry  ·  the pepper had made the Duchess so savage"},
+        {"front": "ventured", "back": "dared to do something"},
+        {"front": "doubtfully", "back": "in a way that shows you are not sure"},
+        {"front": "affectionately", "back": "in a loving way"},
+        {"front": "uglifying", "back": "the Gryphon's joking opposite of beautifying"},
+        {"front": "moral", "back": "the lesson a story teaches  ·  the Duchess finds a moral in everything"}
+      ]
+    },
+    {
+      "id": "vocab-alice-ch10",
+      "name": "Word collector — Alice, Chapter 10: The Lobster Quadrille",
+      "color": "#8E2A23",
+      "objective": "obj.reading.35.vocab.01",
+      "lesson": "lesson.reading.35.vocab.01",
+      "cards": [
+        {"front": "solemnly", "back": "in a serious, formal way"},
+        {"front": "melancholy", "back": "sad  ·  the Mock Turtle is melancholy"},
+        {"front": "eagerly", "back": "with excited interest"},
+        {"front": "tremulous", "back": "trembling or shaking  ·  a timid and tremulous sound"},
+        {"front": "contemptuous", "back": "showing scorn"},
+        {"front": "sluggard", "back": "a lazy person  ·  \"You may charge me with being a sluggard\""},
+        {"front": "quadrille", "back": "a dance for four couples  ·  the Lobster Quadrille"},
+        {"front": "offended", "back": "upset by something hurtful"}
+      ]
+    },
+    {
+      "id": "vocab-alice-ch11",
+      "name": "Word collector — Alice, Chapter 11: Who Stole the Tarts?",
+      "color": "#8E2A23",
+      "objective": "obj.reading.35.vocab.01",
+      "lesson": "lesson.reading.35.vocab.01",
+      "cards": [
+        {"front": "jurors", "back": "members of a jury, who decide a case in court"},
+        {"front": "evidence", "back": "facts or statements that help prove what happened"},
+        {"front": "verdict", "back": "the decision a jury reaches"},
+        {"front": "accusation", "back": "a claim that someone did something wrong  ·  \"Herald, read the accusation!\""},
+        {"front": "parchment", "back": "a writing material made from animal skin  ·  a scroll of parchment"},
+        {"front": "indignant", "back": "angry because something seems unfair"},
+        {"front": "melancholy", "back": "sad"},
+        {"front": "miserable", "back": "very unhappy"}
+      ]
+    },
+    {
+      "id": "vocab-alice-ch12",
+      "name": "Word collector — Alice, Chapter 12: Alice's Evidence",
+      "color": "#8E2A23",
+      "objective": "obj.reading.35.vocab.01",
+      "lesson": "lesson.reading.35.vocab.01",
+      "cards": [
+        {"front": "verdict", "back": "the decision a jury reaches  ·  \"Sentence first—verdict afterwards.\""},
+        {"front": "evidence", "back": "facts or statements that help prove what happened  ·  Alice's evidence"},
+        {"front": "sentence", "back": "the punishment a judge gives  ·  also a group of words that tells a complete thought"},
+        {"front": "Majesty", "back": "a title used for a king or queen"},
+        {"front": "triumphantly", "back": "in a proud, winning way  ·  the King points triumphantly to the tarts"},
+        {"front": "solemnly", "back": "in a serious, formal way"},
+        {"front": "queer", "back": "strange or odd"},
+        {"front": "offended", "back": "upset by something hurtful"}
+      ]
     }
   ]
 }
