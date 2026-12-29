@@ -83,11 +83,11 @@
         <h2>Four steps. About five minutes.</h2>
         <ol class="steps">
           <li><div><b>Connect the screen</b><span>Plug the small end of the HDMI cable into the port next to the power port on goji. Plug the other end into your TV or monitor.</span></div></li>
-          <li><div><b>Plug in a keyboard and mouse</b><span>Any USB keyboard and mouse. Use any of the four USB ports.</span></div></li>
+          <li><div><b>Plug in a keyboard and mouse</b><span>Wired USB works in any port. Plug a wireless receiver into a black USB port, not a blue one.</span></div></li>
           <li><div><b>Plug in the power last</b><span>goji turns on by itself. Switch your TV to the HDMI input you used. A red stamp appears while it starts.</span></div></li>
-          <li><div><b>Answer three questions</b><span>Choose a parent PIN, type your child's name, and add Wi-Fi if you want updates. You can skip Wi-Fi.</span></div></li>
+          <li><div><b>Finish setup on screen</b><span>Six short screens: parent PIN, child's name, Wi-Fi, optional printer, then save. You can skip Wi-Fi. Write down the recovery code.</span></div></li>
         </ol>
-        <p class="foot"><b>Write your parent PIN down somewhere safe.</b> We can't look it up for you. It protects Wi-Fi, updates and erasing the device.</p>
+        <p class="foot"><b>Write your parent PIN and recovery code down somewhere safe.</b> We can't look up the PIN. The code is the way back in if you forget it. The PIN protects Wi-Fi, updates and erasing the device.</p>
       </div>
     </div>
 
@@ -99,10 +99,10 @@
           <svg class="seal" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 126" aria-hidden="true"><path d="M 84 16 C 86 6 96 2 104 7 C 101 16 92 20 84 16" fill="#5A7C4C"></path><rect x="12" y="18" width="96" height="96" rx="14" fill="#C6392F"></rect><circle cx="44" cy="60" r="6.5" fill="#FBF6EE"></circle><circle cx="78" cy="60" r="6.5" fill="#FBF6EE"></circle><path d="M 61 60 V 76 C 61 86 53 89 46 84" fill="none" stroke="#FBF6EE" stroke-width="7" stroke-linecap="round"></path></svg>
         </div>
         <dl class="fix">
-          <div><dt>Turning it off</dt><dd>Choose the power button on the home screen and wait for the screen to go dark before unplugging.</dd></div>
+          <div><dt>Turning it off</dt><dd>Choose Shut down on the home screen and confirm. Wait for the screen to go dark before unplugging.</dd></div>
           <div><dt>No picture</dt><dd>Check the TV is on the right HDMI input. Then move the cable to goji's other small HDMI port.</dd></div>
           <div><dt>Updates</dt><dd>With Wi-Fi, goji updates itself when nobody is using it. Unfinished work is saved first.</dd></div>
-          <div><dt>Adding Wi-Fi or a child later</dt><dd>Open Settings (the gear on the home screen). You'll need your parent PIN.</dd></div>
+          <div><dt>Adding Wi-Fi or a child later</dt><dd>Profile menu (top left): Add a profile. No PIN. Wi-Fi is in Settings; that needs your parent PIN.</dd></div>
           <div><dt>Starting over</dt><dd>Settings → Help and support → Erase this Goji. It removes every profile and cannot be undone.</dd></div>
           <div><dt>Need help?</dt><dd>Email <span class="todo">support email</span>. If we ask for a log file: Settings → Help and support → Save logs to USB.</dd></div>
         </dl>
@@ -118,10 +118,11 @@
     <h2>Draft notes for Patrick (not part of the card)</h2>
     <ol>
       <li><b>Check step 1 against the real unit in its case.</b> I wrote "the port next to the power port" from the bare Pi 5 layout. If the case hides or relabels the ports, this wording has to change, and a small drawing of the back of the case would beat any sentence.</li>
-      <li><b>Step 4 matches the setup wizard on main today:</b> welcome, parent PIN, name, Wi-Fi, ready. If printing adds a printer step (it does on the printing branch), this becomes "four questions".</li>
+      <li><b>Step 4 matches the setup wizard on <code>goji-computer</code> <code>main</code> (<code>84f8122</code>):</b> six numbered screens on a fresh unit — welcome, parent PIN (4–12 digits), child's name, Wi-Fi (or "Goji is online" if a cable is in), optional printer (USB or Wi-Fi; skippable), then Save and finish. After Finish, the unit shows a recovery code to write down, may offer parent-app pairing when a live cloud link is online and unclaimed, then "Goji is ready." Pairing is not a numbered step.</li>
       <li><b>Nobody has timed "about five minutes".</b> The plan's exit test is under ten. Time it with the first person who isn't you, then set the number.</li>
       <li><b>"A red stamp appears while it starts"</b> describes the boot splash. Confirm on the Pi 5 image.</li>
       <li><b>The privacy panel</b> uses the same promise as the landing page, so the same caution applies: it depends on the lockdown work being merged and tested, and a lawyer should read it.</li>
+      <li><b>Recovery code:</b> after the first save, setup shows a recovery code once. It is the way back in if the parent PIN is forgotten (<code>goji-computer</code> #241). The front footer asks the parent to write the PIN and that code down. If the code did not appear, Settings → Parent PIN can make one.</li>
       <li><b>Blanks:</b> support email, and a short link or QR code to the policy.</li>
       <li><b>For print:</b> this is a layout draft, not print-ready artwork. A printer will want a PDF with bleed and the fonts embedded.</li>
     </ol>
