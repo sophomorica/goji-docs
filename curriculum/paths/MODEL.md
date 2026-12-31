@@ -81,11 +81,11 @@ Progress is a function of `activity_events` and task completion, grouped by skil
 | --- | --- |
 | `not_started` | No event and no completed node for this skill. |
 | `in_progress` | Any node completed, or any qualifying event, and the objective's mastery rule is not met. |
-| `mastered` | The objective's existing success criterion is met. Where that criterion says two sessions on different days, one check is not enough. |
+| `mastered` | Proof on three different days within one month (Patrick, Decided, `GOJI_VISION.md`). One check, or two days of proof, is not enough. Where the objective's own criterion asks for more, that applies too. |
 
 A skill with `obj_id` null has no catalog entry. [PARENT_STANDING.md](../PARENT_STANDING.md) says the card then reads "not yet mapped." That skill is not mastered from a path check.
 
-A failed check reopens `on_check_fail`. If the skill was not mastered, it stays `in_progress`. One failed check does not undo a two-session mastery gate. Mastery moves only when the objective's own criterion says the gate is no longer met. There is no point total. Node-level done flags stay inside the day. The standing card reads the skill state only.
+A failed check reopens `on_check_fail`. If the skill was not mastered, it stays `in_progress`. One failed check does not undo mastery; per the Decided rule, two not yets in a row on a mastered skill mark it for a refresh. Mastery moves only when the objective's own criterion says the gate is no longer met. There is no point total. Node-level done flags stay inside the day. The standing card reads the skill state only.
 
 ## Fixture
 
